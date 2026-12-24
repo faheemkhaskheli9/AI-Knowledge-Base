@@ -32,6 +32,7 @@ Read the full topic before using its guidance; check last_verified and the offic
 - [Manufacturing and IoT AI](scenarios/manufacturing-iot.md): detect product defects on a production line with cameras (status: draft; verified: 2026-10-03)
 - [Marketing and content generation](scenarios/marketing-content.md): generate on-brand marketing copy at scale (status: draft; verified: 2026-10-03)
 - [Media, entertainment and gaming AI](scenarios/media-and-gaming.md): generate game assets, dialogue or marketing art with AI (status: draft; verified: 2026-10-15)
+- [Contributing to an open research problem (picking one and scoring it)](scenarios/open-research-problem-contribution.md): pick an open AI research problem one person can actually contribute to (status: draft; verified: 2026-12-24)
 - [Personal assistants and productivity agents](scenarios/personal-assistants.md): build a personal assistant that manages email and calendar (status: stable; verified: 2026-10-03)
 - [Real estate and property AI](scenarios/real-estate.md): build an automated valuation model (AVM) for homes or rents (status: draft; verified: 2026-10-15)
 - [Scenario chooser (entry point)](scenarios/scenario-chooser.md): I have an AI task and do not know which approach or which KB files to read (status: stable; verified: 2026-10-17)

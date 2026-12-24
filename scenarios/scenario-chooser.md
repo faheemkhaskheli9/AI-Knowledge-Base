@@ -54,6 +54,7 @@ KB files to read in full next.
 | Answer with current facts from the web, cite sources, run deep research | Hosted web search tool or your own search API, fetched pages treated as untrusted data | [[web-search-and-grounding]], [[prompt-injection]], [[rag-basics]] |
 | Test whether an agent completes tasks reliably | Replayable sandbox tasks, outcome check plus trajectory and budget scoring | [[agent-evaluation]], [[llm-evaluation]] |
 | Judge a vendor's benchmark claim or a leaderboard rank | Read what the benchmark measures, check saturation and contamination, then run your own eval set | [[reading-ai-benchmarks]], [[model-selection]] |
+| Pick an open research problem and make it measurable | Scale, state of the art, measurable handle and blocker type, each sourced, before any modelling | [[open-research-problem-contribution]], [[reading-ai-benchmarks]] |
 | Check a fine-tuned, merged or quantized open model kept its general ability | Same fixed benchmark suite (lm-evaluation-harness or lighteval) on base and new checkpoint with identical settings, differences judged against standard errors | [[lm-evaluation-harness-and-lighteval]], [[quantizing-llms-for-serving]], [[llm-evaluation]] |
 | Understand images or screenshots | Vision-language model; classic CV if the label set is fixed and volume is high | [[vision-language-models]], [[multimodal-models]], [[image-classification]], [[object-detection]], [[segmentation]] |
 | Read text from images / scans | OCR engine or VLM; compare on your documents | [[ocr]], [[document-parsing]] |
