@@ -45,8 +45,8 @@ repository will just run.
   size and your sequence lengths ([[llm-load-testing-and-benchmarking]]).
 
 ## When to use / scenarios
-- Steady, high-volume inference of a well-supported model, where a 20-40% cost
-  change is real money.
+- Steady, high-volume inference of a well-supported model, where a lower cost
+  per token adds up.
 - You cannot get GPU capacity in the region or quantity you need.
 - You are already deep in one cloud's managed stack and the model is offered
   there ([[managed-cloud-ai-platforms]]).
