@@ -8,9 +8,10 @@ use_cases:
   - "use Qwen3 embedding and reranker models for a RAG stack"
   - "serve a 27B multimodal model on a single large GPU with vLLM"
 status: draft
-last_verified: 2026-10-03
+last_verified: 2026-12-25
 sources:
   - https://huggingface.co/Qwen
+  - https://huggingface.co/Qwen/Qwen4-35B-A3B
   - https://huggingface.co/Qwen/Qwen3.8-27B
   - https://huggingface.co/Qwen/Qwen3-Embedding-8B
   - https://huggingface.co/Qwen/Qwen3-Reranker-8B
@@ -25,9 +26,13 @@ embeddings and rerankers. Many checkpoints use Apache 2.0, making Qwen a
 default choice for permissively licensed self-hosting.
 
 ## Key concepts
-- Recent repos on the Qwen HF org (2026-10): Qwen3.8-27B, Qwen3.8-Flash-Next
+- Recent repos on the Qwen HF org (2026-12): Qwen4-35B-A3B, Qwen3.8-27B, Qwen3.8-Flash-Next
   (180B), a multi-trillion-parameter Qwen3.8 flagship, Qwen-Image-2.1,
   Qwen3Guard-Stream, Qwen-Drive-1.0. Licenses vary per repo; check each card.
+- Qwen4-35B-A3B (card read 2026-12-25): the first open Qwen4 model; Apache 2.0,
+  sparse MoE with 35B total and 3B active parameters, vision encoder, native 1M
+  context, hybrid linear plus sparse attention. The card names Qwen4-Max as the
+  hosted flagship and says more open Qwen4 sizes are coming.
 - Qwen3.8-27B (verified): Apache 2.0, 27B, native multimodal (image/video),
   hybrid Gated DeltaNet + attention, 262,144-token native context extensible
   to 1M, thinking on by default with `reasoning_effort` control.
@@ -61,6 +66,8 @@ Transformers route: `AutoProcessor` + `AutoModelForMultimodalLM` from
 `Qwen/Qwen3.8-27B` (per the model card).
 
 ## Choosing / trade-offs
+- Qwen4-35B-A3B activates only 3B parameters per token, so it decodes fast for
+  its size, but all 35B must still fit in memory ([[mixture-of-experts]]).
 - 27B fits one high-memory GPU in 8-bit or 4-bit ([[quantization]]); the
   flagship MoE models need multi-GPU clusters.
 - Thinking mode improves reasoning but costs tokens/latency; lower
@@ -79,6 +86,7 @@ Transformers route: `AutoProcessor` + `AutoModelForMultimodalLM` from
 - [[chinese-open-weight-models]] - Kimi, GLM and MiniMax: sizes, licences, hosting.
 
 ## References
+- https://huggingface.co/Qwen/Qwen4-35B-A3B
 - https://huggingface.co/Qwen
 - https://huggingface.co/Qwen/Qwen3.8-27B
 - https://huggingface.co/Qwen/Qwen3-Embedding-8B

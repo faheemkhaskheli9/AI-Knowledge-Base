@@ -84,6 +84,8 @@ Decision shortcut:
 - [[kubernetes-for-llm-serving]] - GPU node pools, scheduling and autoscaling on Kubernetes.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/capacity-planning-and-autoscaling.md - how many GPUs and when to scale.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/kubernetes-basics.md - scheduling GPU workloads on a cluster.
+- [[ai-accelerators-beyond-gpus]] - TPUs, Trainium and Maia, and the arithmetic
+  that decides whether a port pays back.
 
 ## References
 - AWS EC2 instance types: https://aws.amazon.com/ec2/instance-types/

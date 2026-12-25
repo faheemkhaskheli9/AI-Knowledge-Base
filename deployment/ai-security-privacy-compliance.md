@@ -92,6 +92,8 @@ Engineering checklist:
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/security/threat-modeling.md - threat-modelling the whole system.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/security/secrets-management.md - API keys and credentials.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/security/owasp-top-10.md - web-app risks around the model.
+- [[machine-unlearning]] - what can and cannot be done when a deletion request
+  reaches data already in model weights.
 
 ## References
 - EU AI Act timeline: https://artificialintelligenceact.eu/implementation-timeline/

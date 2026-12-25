@@ -41,14 +41,16 @@ is guidance, not legal advice.
   provider terms and usage policies, not a weights license.
 - Weights license is distinct from training-data and output ownership issues.
 
-Verified examples (2026-10):
+Verified examples (2026-10; Qwen4, Mistral Large 4, Mistral 5 and Muse Glimmer 2026-12-25):
 
 | Model | License | Source |
 |---|---|---|
-| Qwen3.8-27B, Qwen3-Embedding/Reranker-8B | Apache 2.0 | model cards ([[qwen]]) |
+| Qwen4-35B-A3B, Qwen3.8-27B, Qwen3-Embedding/Reranker-8B | Apache 2.0 | model cards ([[qwen]]) |
 | DeepSeek-V4.1-Flash | MIT | model card ([[deepseek]]) |
 | Gemma 4 | Apache 2.0 | model card ([[small-language-models]]) |
 | Mistral Large 3, Small 4, Ministral 3 | Apache 2.0 | Mistral docs ([[mistral]]) |
+| Mistral Large 4, Mistral 5 Nano/Flash previews | Mistral Ecosystem Open-Weight licences | model cards: commercial use allowed, but selling the model as a hosted service needs a separate licence ([[mistral]]) |
+| Muse Glimmer 1.5 30B | Apache 2.0 | model card ([[meta-llama]]) |
 | Mistral Medium 3.5 | "Modified MIT" | Mistral docs; read terms |
 | Mistral Premier models (OCR, Codestral, Embed) | API-only | Mistral docs |
 | FLUX.2 [klein] 4B | Apache 2.0 | card ([[image-generation-models]]) |

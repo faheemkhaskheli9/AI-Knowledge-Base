@@ -49,9 +49,13 @@ describes how to update the table.
 | Kimi K3 | Moonshot AI | 2.8T / ~104B, 1M ctx, + vision | Kimi K3 License (MIT-based; MaaS and attribution thresholds) | 2026-10-15 (GitHub README, LICENSE) |
 | GLM-5.3 / GLM-5.3-Flash | Z.ai | 744B / 40B; 320B / 18B | custom (5.3) / MIT (Flash), per news reports | 2026-10-15 (GitHub README; licences from news) |
 | MiniMax M3 | MiniMax | ~428B / ~23B, 1M ctx, + image/video | not verified | 2026-10-15 (GitHub README) |
-| DeepSeek V4.1-Flash | DeepSeek | 552B MoE | MIT | 2026-10-03 ([[deepseek]]) |
+| DeepSeek V4.1-Flash (newest build 1214) | DeepSeek | 552B MoE | MIT | 2026-12-25 (model card; [[deepseek]]) |
+| Qwen4-35B-A3B | Alibaba | 35B / 3B, 1M ctx, + vision | Apache 2.0 | 2026-12-25 (model card; [[qwen]]) |
 | Qwen3.8-27B | Alibaba | 27B, + image/video | Apache 2.0 | 2026-10-03 ([[qwen]]) |
-| Mistral Large 3, Small 4, Ministral 3 (3B/8B/14B) | Mistral AI | - | Apache 2.0 | 2026-10-03 ([[mistral]]) |
+| Mistral Large 4 (preview) | Mistral AI | ~1T / 49B, 1M ctx, + image | Mistral Ecosystem Open-Weight License (hosting it as a service needs a separate licence) | 2026-12-25 (model card; [[mistral]]) |
+| Mistral 5 Nano / Flash (preview) | Mistral AI | 95B / 6.7B; 422B / 24B, 1M ctx, + image | Mistral 5 Ecosystem Open-Weight License | 2026-12-25 (model cards; [[mistral]]) |
+| Mistral Large 3, Small 4, Ministral 3 (3B/8B/14B) | Mistral AI | Small 4: 119B / 6.5B | Apache 2.0 | 2026-10-03 ([[mistral]]) |
+| Muse Glimmer 1.5 | Meta | 30B dense, 1M+ ctx, + image/video | Apache 2.0 | 2026-12-25 (model card; [[meta-llama]]) |
 | Gemma 4 (E2B, E4B, 12B, 26B-A4B, 31B) | Google | up to 31B | Apache 2.0 | 2026-10-03 ([[small-language-models]]) |
 | gpt-oss-120b / gpt-oss-20b | OpenAI | 117B / 5.1B; 21B / 3.6B | Apache 2.0 (2025 release) | 2026-10-15 (GitHub README) |
 | Llama 4 Scout / Maverick | Meta | 17B active | Llama Community License | 2026-10-03 ([[meta-llama]]) |
@@ -106,7 +110,7 @@ Runnable staleness check over the table rows:
 from datetime import date
 
 rows = {  # model -> last checked date, copied from the tables above
-    "Kimi K3": "2026-10-15", "DeepSeek V4.1-Flash": "2026-10-03",
+    "Kimi K3": "2026-10-15", "DeepSeek V4.1-Flash": "2026-12-25",
     "Llama 4 Scout / Maverick": "2026-10-03", "Wan2.2": "2026-10-15",
 }
 
@@ -118,9 +122,9 @@ def stale(rows: dict, today: date, max_age_days: int = 90) -> list[tuple[str, in
             out.append((model, age))
     return sorted(out, key=lambda x: -x[1])
 
-print("stale today:", stale(rows, date(2026, 10, 15)))
+print("stale today:", stale(rows, date(2026, 12, 25)))
 print("stale in Feb 2027:", stale(rows, date(2027, 2, 1)))
-assert stale(rows, date(2026, 10, 15)) == []
+assert stale(rows, date(2026, 12, 25)) == []
 ```
 
 Listing an org's most recently updated repos with `huggingface_hub`:

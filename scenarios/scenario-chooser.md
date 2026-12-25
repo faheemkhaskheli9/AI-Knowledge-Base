@@ -52,8 +52,10 @@ KB files to read in full next.
 | Automate a multi-step workflow / act on systems | Tool-calling agent, human approval for side effects | [[agents]], [[tool-calling]], [[model-context-protocol]], [[agent-frameworks]], [[guardrails-and-safety]] |
 | Write or fix code | Coding agent with tests as the feedback loop | [[coding-agents]], [[software-engineering]] |
 | Answer with current facts from the web, cite sources, run deep research | Hosted web search tool or your own search API, fetched pages treated as untrusted data | [[web-search-and-grounding]], [[prompt-injection]], [[rag-basics]] |
+| Compare RL learners, planning and replay under scientific controls | Independent training seeds, unseen tasks, matched interaction/compute budgets and uncertainty intervals | [[reliable-reinforcement-learning-evaluation]], [[reinforcement-learning]], [[continual-learning]], [[world-models]] |
 | Test whether an agent completes tasks reliably | Replayable sandbox tasks, outcome check plus trajectory and budget scoring | [[agent-evaluation]], [[llm-evaluation]] |
 | Judge a vendor's benchmark claim or a leaderboard rank | Read what the benchmark measures, check saturation and contamination, then run your own eval set | [[reading-ai-benchmarks]], [[model-selection]] |
+| Pick an open research problem and make it measurable | Scale, state of the art, measurable handle and blocker type, each sourced, before any modelling | [[open-research-problem-contribution]], [[reading-ai-benchmarks]] |
 | Check a fine-tuned, merged or quantized open model kept its general ability | Same fixed benchmark suite (lm-evaluation-harness or lighteval) on base and new checkpoint with identical settings, differences judged against standard errors | [[lm-evaluation-harness-and-lighteval]], [[quantizing-llms-for-serving]], [[llm-evaluation]] |
 | Understand images or screenshots | Vision-language model; classic CV if the label set is fixed and volume is high | [[vision-language-models]], [[multimodal-models]], [[image-classification]], [[object-detection]], [[segmentation]] |
 | Read text from images / scans | OCR engine or VLM; compare on your documents | [[ocr]], [[document-parsing]] |
@@ -91,6 +93,7 @@ KB files to read in full next.
 | Label data / create training data | LLM-assisted labelling with human review | [[data-labeling-and-synthetic-data]] |
 | Train with few labels and many unlabelled examples | Pretrained embeddings, active learning to pick labels, label spreading / pseudo-labels | [[semi-supervised-and-active-learning]], [[data-labeling-and-synthetic-data]] |
 | Build a personal assistant with memory | Agent + memory store + calendar/mail tools | [[personal-assistants]], [[agent-memory]] |
+| Keep an agent's persistent memory relevant and bounded | Rank memories, budget retrieved context and define retention and deletion rules | [[agent-memory-lifecycle]], [[agent-memory]] |
 | Drive a browser or desktop app that has no API | Computer-use agent in a sandbox, approval for side effects | [[computer-use-agents]], [[agents]] |
 | Turn designs (Figma) into UI code with Claude | Design MCP server or plugin, then check the result in a browser | [[design-tools-for-claude]], [[coding-agents]] |
 | Group customers or items without labels (segments) | Scale features, then k-means / HDBSCAN / Gaussian mixture; inspect in 2D | [[clustering]], [[gaussian-mixture-models-and-em]], [[dimensionality-reduction]], [[distance-metrics-and-similarity]] |
@@ -104,6 +107,7 @@ KB files to read in full next.
 | Learn from relations in a graph (fraud rings, molecules, links) | Graph neural network | [[graph-neural-networks]] |
 | Label AI-generated images, audio or video, or check whether media is AI-made | C2PA manifests plus invisible watermarks; detectors only as a weak signal | [[ai-watermarking-and-content-provenance]], [[image-generation-models]] |
 | Pick between a fixed pipeline and an agent | Workflow (chain, router, parallel) unless the path is genuinely dynamic | [[workflows-vs-agents]], [[agents]] |
+| Split a request into subtasks or hand work to a specialist | Define step contracts and dependencies, and validate state at each handoff | [[task-decomposition-and-handoffs]], [[multi-agent-systems]] |
 | Keep a long agent run on track as its context fills | Compaction, notes files, sub-agents, just-in-time retrieval | [[context-engineering]], [[long-running-agents]], [[agent-memory]] |
 | Make an agent survive crashes and wait for approvals | Durable execution with checkpoints, budgets and human approval steps | [[long-running-agents]], [[agents]] |
 | Package a team procedure an agent loads on demand | Agent skill (SKILL.md) with progressive disclosure | [[agent-skills]], [[coding-agents]], [[model-context-protocol]] |
@@ -118,7 +122,7 @@ KB files to read in full next.
 | Write fast CI tests for code that calls an LLM, without paying for or depending on the API | Fake LLM client at your own interface for parsing, retries, fallbacks and tool dispatch; replayed cassettes for real payloads; live smoke tests and evals on a schedule | [[testing-llm-applications]], [[structured-output]], [[llm-evaluation]] |
 | Change prompts without a code deploy, with review, rollback and a record of which version answered | Prompt registry (or prompts in Git) with immutable versions, a `production` label moved only after an eval gate, version logged on every trace | [[prompt-management-and-versioning]], [[llm-as-judge-and-eval-driven-development]], [[llm-observability]] |
 | Stop bulk LLM jobs failing on 429 rate limits or 529/5xx overloads | Retry only retryable errors, capped exponential backoff with jitter and `retry-after`, client-side token bucket shared by workers; batch API if results can wait | [[llm-api-rate-limits-and-retries]], [[batch-inference-and-batch-apis]], [[llm-gateways-and-routing]] |
-| Send customer text to an LLM API without exposing names, emails or card numbers | Detect PII (patterns + checksums + NER, e.g. Presidio), replace with typed placeholders, restore in the answer server-side; measure recall on your data | [[pii-redaction-and-pseudonymization]], [[ai-security-privacy-compliance]], [[guardrails-and-safety]] |
+| Send customer text to an LLM API without exposing names, emails or card numbers | Detect PII (patterns + checksums + NER, e.g. Presidio), replace with typed placeholders, restore in the answer server-side; measure recall on your data | [[pii-redaction-and-pseudonymization]], [[pii-redaction-placeholders]], [[ai-security-privacy-compliance]], [[guardrails-and-safety]] |
 | Find out whether wrong RAG answers come from retrieval or generation | Golden questions with relevant-passage labels; recall@k, MRR and nDCG for retrieval, claim-level faithfulness and correctness for answers | [[rag-evaluation]], [[llm-evaluation]], [[rag-basics]], [[advanced-rag]] |
 | Get OpenAI-style tool calls from a self-hosted open model | vLLM `--enable-auto-tool-choice` with the family's `--tool-call-parser` and a tool-aware chat template (llama-server `--jinja`, Ollama `tools`), then a tool-use eval | [[tool-calling-with-self-hosted-models]], [[tool-calling]], [[inference-servers-vllm]], [[ollama]] |
 | Cut inter-token latency of a self-hosted LLM without changing outputs | Speculative decoding: MTP or EAGLE head first, n-gram for copy-heavy outputs; check acceptance length at production load | [[speculative-decoding-in-serving]], [[speculative-decoding-from-scratch-numpy]], [[llm-load-testing-and-benchmarking]] |
@@ -149,6 +153,12 @@ KB files to read in full next.
 | Speed up a slow pandas feature pipeline | Polars or DuckDB | [[polars-and-duckdb-for-ml]], [[feature-engineering]] |
 | Score events in real time with fresh features | Streaming pipeline plus an online feature store | [[streaming-ml-pipelines]], [[feature-stores]], [[anomaly-detection]] |
 | Serve the same features in training and in production | Feature store with point-in-time joins | [[feature-stores]], [[data-leakage-and-validation-splits]] |
+| Predict a protein structure, a protein-ligand complex or a binding affinity | Open co-folding model, confidence filtering, predicted affinity for triage and physics or assays for the shortlist | [[protein-structure-and-drug-discovery]], [[graph-neural-networks]], [[model-licenses]] |
+| Forecast weather, or feed wind, solar or precipitation into a model | Consume an operational AI forecast; score ensembles with CRPS and check spread against error | [[ai-weather-forecasting]], [[time-series-forecasting]], [[geospatial-ml]] |
+| Run molecular dynamics or screen materials at near-DFT accuracy | Foundation interatomic potential, zero-shot for screening and fine-tuned per material family, with force and invariance checks | [[machine-learning-interatomic-potentials]], [[graph-neural-networks]] |
+| Propose a causal graph when no expert DAG exists | Constraint- or score-based discovery as a hypothesis generator, equivalence classes shown as such, then expert review | [[causal-discovery]], [[causal-inference-and-uplift]], [[probabilistic-graphical-models]] |
+| Let an agent complete a purchase for a user | Signed, scoped, single-use mandate verified at capture, with spend limits, approval and a full audit trail | [[agentic-commerce-and-payments]], [[a2a-protocol]], [[prompt-injection]] |
+| Show an agent's progress, ask for approval mid-run, or render a widget instead of text | Typed event stream (AG-UI style), state diffs, interrupts, and components from a whitelisted registry | [[generative-ui-and-agent-frontends]], [[streaming-and-async-llm-apps]], [[long-running-agents]] |
 
 ### 2. Cross-cutting decisions
 - **Prompt vs RAG vs fine-tune.** Missing or changing facts, need citations ->
@@ -194,6 +204,10 @@ KB files to read in full next.
   [[jupyter-colab-and-kaggle]].
 - **Trust.** Hallucination risk -> [[hallucination-and-grounding]]; untrusted
   input -> [[prompt-injection]], [[guardrails-and-safety]].
+| Audit a model for unequal error rates between groups | Pick the metric that matches the harm, report several side by side with intervals, mitigate and re-measure | [[fairness-and-bias-in-ml]], [[model-evaluation-and-metrics]], [[imbalanced-data]] |
+| Document a model or dataset for auditors, customers or the next team | Card generated from run metadata, judgement sections written by hand, empty required sections failing CI | [[model-and-dataset-documentation]], [[model-registry-and-versioning]], [[ai-regulation-checklist]] |
+| Report or cut the energy, carbon and water cost of an AI feature | Estimate per request from tokens, measured throughput, device power, PUE and grid intensity, with the boundary stated | [[energy-and-carbon-footprint-of-ai]], [[cost-and-latency]] |
+| Serve on something other than Nvidia GPUs | Compare cost per million tokens at measured throughput, check the support matrix, re-run evals on the target | [[ai-accelerators-beyond-gpus]], [[gpu-cloud-options]], [[llm-load-testing-and-benchmarking]] |
 
 ### 3. By industry
 [[customer-support]], [[document-processing]], [[healthcare]], [[finance]],
@@ -227,6 +241,10 @@ By constraint: [[low-budget-ai]], [[startup-mvp-with-ai]].
 | Combine fine-tunes or spend more compute at inference | [[model-merging]], [[test-time-compute-scaling]], [[reasoning-models]] |
 | Newer LLM architectures and training objectives | [[multi-token-prediction]], [[diffusion-language-models]] |
 | Look inside a trained model's features | [[sparse-autoencoders-for-interpretability]], [[mechanistic-interpretability]] |
+| Learn a policy from logged decisions without exploring in production | Behaviour cloning baseline, then IQL or CQL, with logged propensities and off-policy evaluation before any rollout | [[offline-reinforcement-learning]], [[reinforcement-learning]], [[multi-armed-bandits]] |
+| Train several cooperating agents that each see only part of the world | Centralized training, decentralized execution: independent learners as the baseline, then QMIX or a centralized critic | [[multi-agent-reinforcement-learning]], [[reliable-reinforcement-learning-evaluation]] |
+| Remove a user's data, a revoked corpus or a leaked secret from a trained model | Retrain without it where affordable; otherwise targeted unlearning measured on forget quality, utility and relearning probes | [[machine-unlearning]], [[federated-learning-and-differential-privacy]], [[pii-redaction-and-pseudonymization]] |
+| Supervise output nobody on the team can fully check | Verifiable artefacts plus critique models, escalation thresholds and a sampled human audit | [[scalable-oversight]], [[llm-as-judge-and-eval-driven-development]], [[user-feedback-and-human-review]] |
 
 ## Setup & code
 Environment first: [[python-env-uv]], [[api-sdk-setup]], and for local
