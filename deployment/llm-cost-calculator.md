@@ -8,8 +8,8 @@ use_cases:
   - "compare real-time vs batch API cost for a nightly classification job"
   - "decide at what volume self-hosting an open model beats paying per token"
   - "compare cost per request across Claude and OpenAI tiers"
-status: stable
-last_verified: 2026-10-15
+status: draft
+last_verified: 2026-12-25
 sources:
   - https://platform.claude.com/docs/en/about-claude/pricing
   - https://platform.claude.com/docs/en/build-with-claude/prompt-caching
@@ -24,7 +24,8 @@ A runnable, standard-library calculator for LLM API spend: cost per request from
 
 ## Key concepts
 - **Per-request cost** = uncached_input x input_rate + cache_write x write_rate + cache_read x read_rate + output x output_rate, all per million tokens (MTok).
-- **Claude prompt-caching multipliers** (pricing page, 2026-10-15): 5-minute cache write = 1.25x base input, 1-hour write = 2x, cache read = 0.05x on Opus 5.5 and Sonnet 5.5, 0.025x on Fable 5.1, 0.1x on other models such as Haiku 4.5.
+- **Claude prompt-caching multipliers** (pricing page, 2026-12-25): 5-minute cache write = 1.25x base input, 1-hour write = 2x, cache read = 0.05x on Opus and Sonnet 5.5/5.6, 0.025x on Fable 5.1/5.2, 0.1x on other models such as Haiku.
+- **Prompt-length pricing**: Haiku 5.5 charges five times its base rates once a prompt passes 100,000 tokens. Cached tokens count towards that length, and the higher rate covers the whole request, not just the excess.
 - **Claude Batch API**: 50% off input and output; caching multipliers stack with the batch discount and with data-residency pricing (pricing page).
 - **US-only inference** (`inference_geo: "us"`) on Claude 4.6 and later: 1.1x on all token categories (pricing page).
 - **Output and thinking tokens** are billed at the output rate; reasoning-heavy settings raise cost even when the visible answer is short ([[reasoning-models]], [[test-time-compute-scaling]]).
@@ -35,12 +36,13 @@ Prices used (USD per MTok, input / output):
 
 | Model ID | Input | Output | Cache read | Source |
 |---|---|---|---|---|
-| `claude-fable-5-1` | 10 | 50 | 0.25 | [[anthropic-claude]], pricing page |
-| `claude-opus-5-5` | 4 | 20 | 0.20 | [[anthropic-claude]], pricing page |
-| `claude-sonnet-5-5` | 2 | 10 | 0.10 | [[anthropic-claude]], pricing page |
-| `claude-haiku-4-5-20251001` | 1 | 5 | 0.10 | [[anthropic-claude]], pricing page |
-| `gpt-6-astra` | 10 | 50 | not listed here | [[openai-gpt]] |
-| `gpt-6.1-sol` | 2 | 10 | not listed here | [[openai-gpt]] |
+| `claude-fable-5-2` | 8 | 40 | 0.20 | [[anthropic-claude]], pricing page |
+| `claude-opus-5-6` | 4 | 20 | 0.20 | [[anthropic-claude]], pricing page |
+| `claude-sonnet-5-6` | 2 | 10 | 0.10 | [[anthropic-claude]], pricing page |
+| `claude-haiku-5-5` (prompt up to 100K tokens) | 0.10 | 0.50 | 0.01 | [[anthropic-claude]], pricing page |
+| `claude-haiku-5-5` (prompt over 100K tokens) | 0.50 | 2.50 | 0.05 | [[anthropic-claude]], pricing page |
+| `gpt-6.3-astra` | 8 | 40 | not listed here | [[openai-gpt]] |
+| `gpt-6.2-sol` | 2 | 10 | not listed here | [[openai-gpt]] |
 | `gpt-6-luna` | 0.1 | 0.5 | not listed here | [[openai-gpt]] |
 
 OpenAI cached-input and batch rates differ from Anthropic's and are not in [[openai-gpt]]; the calculator therefore applies caching and batch only to Claude models. Add them from OpenAI's pricing page before comparing cached workloads.
@@ -58,13 +60,14 @@ Pure standard library; edit `PRICES` when the vendor pages change.
 
 ```python
 PRICES = {  # USD per million tokens; cache_read = price per MTok of cache hits (None = not modelled)
-    "claude-fable-5-1":          {"in": 10.0, "out": 50.0, "cache_read": 0.25, "vendor": "anthropic"},
-    "claude-opus-5-5":           {"in": 4.0,  "out": 20.0, "cache_read": 0.20, "vendor": "anthropic"},
-    "claude-sonnet-5-5":         {"in": 2.0,  "out": 10.0, "cache_read": 0.10, "vendor": "anthropic"},
-    "claude-haiku-4-5-20251001": {"in": 1.0,  "out": 5.0,  "cache_read": 0.10, "vendor": "anthropic"},
-    "gpt-6-astra":               {"in": 10.0, "out": 50.0, "cache_read": None, "vendor": "openai"},
-    "gpt-6.1-sol":               {"in": 2.0,  "out": 10.0, "cache_read": None, "vendor": "openai"},
-    "gpt-6-luna":                {"in": 0.1,  "out": 0.5,  "cache_read": None, "vendor": "openai"},
+    "claude-fable-5-2":  {"in": 8.0, "out": 40.0, "cache_read": 0.20, "vendor": "anthropic"},
+    "claude-opus-5-6":   {"in": 4.0, "out": 20.0, "cache_read": 0.20, "vendor": "anthropic"},
+    "claude-sonnet-5-6": {"in": 2.0, "out": 10.0, "cache_read": 0.10, "vendor": "anthropic"},
+    "claude-haiku-5-5":  {"in": 0.1, "out": 0.5,  "cache_read": 0.01, "vendor": "anthropic",
+                          "long_over": 100_000, "long_mult": 5},  # whole request at 5x past 100K prompt tokens
+    "gpt-6.3-astra":     {"in": 8.0, "out": 40.0, "cache_read": None, "vendor": "openai"},
+    "gpt-6.2-sol":       {"in": 2.0, "out": 10.0, "cache_read": None, "vendor": "openai"},
+    "gpt-6-luna":        {"in": 0.1, "out": 0.5,  "cache_read": None, "vendor": "openai"},
 }
 CACHE_WRITE_MULT = {"5m": 1.25, "1h": 2.0}   # x base input (Anthropic pricing page)
 BATCH_MULT = 0.5                              # Anthropic Batch API: 50% off, stacks with caching
@@ -79,11 +82,17 @@ def request_cost(model, input_tokens, output_tokens, cache_read=0, cache_write=0
     cost = (input_tokens * p["in"] + output_tokens * p["out"]
             + cache_write * p["in"] * CACHE_WRITE_MULT[ttl]
             + cache_read * (p["cache_read"] or 0)) / 1e6
+    if input_tokens + cache_read + cache_write > p.get("long_over", float("inf")):
+        cost *= p["long_mult"]
     if batch:
         cost *= BATCH_MULT
     if us_only:
         cost *= US_GEO_MULT
     return cost
+
+# The Haiku 5.5 step: one token over the threshold costs five times as much
+assert abs(request_cost("claude-haiku-5-5", 100_000, 0) - 0.01) < 1e-9
+assert request_cost("claude-haiku-5-5", 100_001, 0) > 0.05
 
 # 1) Per request: 2,000 input + 400 output tokens
 for m in PRICES:
@@ -92,7 +101,7 @@ for m in PRICES:
 
 # 2) Caching: 20k-token static knowledge pack + 300-token question, 400-token answer.
 #    Assume one cache write per 5-minute window and 100 requests per window.
-m, static, q, out, per_window = "claude-sonnet-5-5", 20_000, 300, 400, 100
+m, static, q, out, per_window = "claude-sonnet-5-6", 20_000, 300, 400, 100
 no_cache = per_window * request_cost(m, static + q, out)
 with_cache = (request_cost(m, q, out, cache_write=static)
               + (per_window - 1) * request_cost(m, q, out, cache_read=static))
@@ -101,9 +110,9 @@ print(f"\n{m} per 100 requests: no cache ${no_cache:.2f}, cached ${with_cache:.2
 
 # 3) Batch + cache for a nightly job of 200k documents (1,500 in, 100 out, 1,000-token shared instructions)
 docs = 200_000
-rt = docs * request_cost("claude-haiku-4-5-20251001", 1500 + 1000, 100)
-bt = docs * request_cost("claude-haiku-4-5-20251001", 1500, 100, cache_read=1000, batch=True)
-print(f"nightly job on Haiku 4.5: real-time ${rt:,.0f}, batch+cache ${bt:,.0f} "
+rt = docs * request_cost("claude-haiku-5-5", 1500 + 1000, 100)
+bt = docs * request_cost("claude-haiku-5-5", 1500, 100, cache_read=1000, batch=True)
+print(f"nightly job on Haiku 5.5: real-time ${rt:,.0f}, batch+cache ${bt:,.0f} "
       "(cache hits in batch are best-effort; treat as an optimistic bound)")
 
 # 4) Multi-turn chat growth: each turn adds 150 user + 250 assistant tokens to the history
@@ -118,8 +127,8 @@ def conversation_cost(model, turns, system=1500, user=150, reply=250, cached_his
         history += user + reply
     return total
 for t in (5, 20, 50):
-    print(f"{t:2d}-turn chat on Sonnet 5.5: ${conversation_cost('claude-sonnet-5-5', t):.3f} "
-          f"uncached vs ~${conversation_cost('claude-sonnet-5-5', t, cached_history=True):.3f} cached")
+    print(f"{t:2d}-turn chat on Sonnet 5.6: ${conversation_cost('claude-sonnet-5-6', t):.3f} "
+          f"uncached vs ~${conversation_cost('claude-sonnet-5-6', t, cached_history=True):.3f} cached")
 
 # 5) Self-host break-even: the maximum GPU $/hour at which self-hosting matches the API price.
 #    Throughputs are a sensitivity sweep, NOT benchmarks: measure your own (see inference-servers-vllm).
@@ -130,7 +139,7 @@ def breakeven_gpu_per_hour(api_model, tokens_per_s, utilization, out_share):
 print("\nmax $/GPU-hour before the API is cheaper (out_share=0.2):")
 for tps in (500, 2000, 8000):
     row = ", ".join(f"{m}: ${breakeven_gpu_per_hour(m, tps, 0.5, 0.2):.2f}"
-                    for m in ("gpt-6-luna", "claude-haiku-4-5-20251001", "claude-sonnet-5-5"))
+                    for m in ("gpt-6-luna", "claude-haiku-5-5", "claude-sonnet-5-6"))
     print(f"  {tps:5d} tok/s at 50% util -> {row}")
 ```
 

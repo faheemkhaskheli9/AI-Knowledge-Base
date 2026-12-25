@@ -82,6 +82,8 @@ Global ML route: build lag/rolling/calendar features and train LightGBM (see [[g
 - [[anomaly-detection]] - residual-based detection on forecasts.
 - [[experiment-tracking]] - record backtest results.
 - [[pytorch-basics]] - for deep forecasting models.
+- [[ai-weather-forecasting]] - data-driven weather models and how to score their
+  probabilistic output.
 
 ## References
 - https://otexts.com/fpp3/ (Hyndman, Forecasting: Principles and Practice)

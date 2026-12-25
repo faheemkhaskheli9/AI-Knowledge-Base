@@ -46,7 +46,7 @@ The EU AI Act (Regulation (EU) 2024/1689) regulates AI systems by risk tier: som
 | 2025-08-02 | GPAI model obligations; governance and penalty rules |
 | 2026-07-27 | Digital Omnibus (2026/1744) in force |
 | 2026-08-02 | Transparency duties (Art. 50); Commission AI Office starts enforcing GPAI rules, including fines |
-| 2026-12-02 | Omnibus prohibitions on non-consensual intimate imagery and CSAM apply; end of grace period for Art. 50(2) marking by generative systems already on the market before 2026-08-02 <!-- valid-until: 2026-12-02 --> |
+| 2026-12-02 | Omnibus prohibitions on non-consensual intimate imagery and CSAM apply (Art. 5(1)(ba) and (bb)); the grace period for Art. 50(2) marking ended, so generative systems already on the market before 2026-08-02 must mark their output too |
 | 2027-08-02 | GPAI models placed on the market before 2025-08-02 must comply; national AI regulatory sandboxes must be operational <!-- valid-until: 2027-08-02 --> |
 | 2027-12-02 | High-risk obligations for Annex III systems (postponed from 2026-08-02) <!-- valid-until: 2027-12-02 --> |
 | 2028-08-02 | High-risk obligations for AI in Annex I regulated products (postponed from 2027-08-02) <!-- valid-until: 2028-08-02 --> |

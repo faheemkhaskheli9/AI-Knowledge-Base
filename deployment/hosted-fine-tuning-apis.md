@@ -7,10 +7,12 @@ use_cases:
   - "decide between prompting, a hosted fine-tune and self-hosted LoRA"
   - "use reinforcement fine-tuning with a grader for a domain reasoning task"
   - "estimate the training and inference cost of a hosted fine-tune"
-status: stable
-last_verified: 2026-10-11
+status: draft
+last_verified: 2026-12-25
 sources:
   - https://developers.openai.com/api/docs/guides/model-optimization
+  - https://developers.openai.com/api/docs/guides/supervised-fine-tuning
+  - https://developers.openai.com/api/docs/guides/vision-fine-tuning
   - https://developers.openai.com/api/docs/deprecations
   - https://developers.openai.com/api/docs/pricing
   - https://developers.openai.com/api/docs/guides/direct-preference-optimization
@@ -36,8 +38,8 @@ Hosted fine-tuning lets you upload a JSONL dataset and get back a tuned model
 (usually a LoRA adapter on the provider's base model) without managing GPUs.
 Providers now offer three kinds: supervised (SFT, input/ideal-output pairs),
 preference (DPO, preferred vs rejected answers) and reinforcement fine-tuning
-(RFT, prompts plus a grader or reward function). As of 2026-10 the landscape
-has shifted: OpenAI is winding down self-serve fine-tuning, the Gemini
+(RFT, prompts plus a grader or reward function). The landscape shifted in
+2026: OpenAI closed self-serve fine-tuning on 2026-12-15, the Gemini
 Developer API has no tunable model, and the clouds (Google's Gemini Enterprise
 Agent Platform, formerly Vertex AI, and Amazon Bedrock) plus open-weight hosts
 (Together AI, Fireworks) are where new hosted tuning happens.
@@ -62,10 +64,10 @@ Agent Platform, formerly Vertex AI, and Amazon Bedrock) plus open-weight hosts
   retirement policy for tuned models, and keep the dataset so you can retrain
   on the successor.
 
-## Provider matrix (verified 2026-10-11)
+## Provider matrix (OpenAI rows verified 2026-12-25, the rest 2026-10-11)
 | Provider | Methods | Tunable base models | Cost model |
 |---|---|---|---|
-| OpenAI API | SFT, vision SFT, DPO | SFT/DPO: `gpt-4.1-2025-04-14`, `gpt-4.1-mini-2025-04-14`; vision: `gpt-4o-2024-08-06` | training per 1M tokens (e.g. $5 for gpt-4.1-mini); tuned inference per token |
+| OpenAI API (closed 2026-12-15) | none for new jobs | existing tunes of `gpt-4.1-2025-04-14`, `gpt-4.1-mini-2025-04-14` and `gpt-4o-2024-08-06` keep serving until those bases shut down on 2027-01-14; suggested replacement `gpt-6-luna` <!-- valid-until: 2027-01-14 --> | tuned inference per token |
 | OpenAI API (retired) | SFT/DPO, RFT | none: `gpt-4.1-nano-2025-04-14` and `o4-mini-2025-04-16`, the only RFT base, shut down on 2026-10-23 (deprecations page), so the OpenAI API no longer offers RFT | - |
 | Gemini Developer API / AI Studio | none | no tunable model since Gemini 1.5 Flash-001 was deprecated (May 2025) | - |
 | Gemini Enterprise Agent Platform (Vertex AI) | SFT, RL fine-tuning | SFT: Gemini 3.5 Flash, 3.1 Flash-Lite; RL: Gemini 3.5 Flash (pricing page); also Gemma, Llama, Qwen open models | per 1,000 training tokens (dataset tokens x epochs), e.g. $0.01 for Gemini 3.5 Flash; from Gemini 3, tuned-endpoint inference is 1.5x the base price |
@@ -75,11 +77,10 @@ Agent Platform, formerly Vertex AI, and Amazon Bedrock) plus open-weight hosts
 | Together AI | SFT, DPO; LoRA or full | open-weight models listed in its docs | see its pricing page; serve on a dedicated endpoint or download the weights |
 | Fireworks | SFT, DPO, RFT (managed RFT now deprecated in favour of its training API); LoRA only | open-weight models listed in its docs | trained LoRAs serve only on on-demand (dedicated) deployments |
 
-OpenAI timeline: since 2026-05-07 organisations that never fine-tuned cannot
-start; since 2026-07-02 orgs without fine-tuned inference in the past 60
-days cannot create jobs; active customers can create jobs until 2027-01-06. <!-- valid-until: 2027-01-06 -->
-Inference on existing fine-tunes continues until each base model is
-deprecated.
+OpenAI timeline: from 2026-05-07 organisations that had never fine-tuned could
+not start, from 2026-07-02 inactive ones could not create jobs, and on
+2026-12-15 the self-serve API and dashboard shut down for everyone. Fine-tuned
+models still answer requests, but only until their base model shuts down.
 
 ## When to use / scenarios
 - Prompting plus few-shot ([[prompt-engineering]]) and [[structured-output]]
@@ -96,7 +97,8 @@ deprecated.
   ([[fine-tuning-and-peft]]).
 
 ## Setup & code
-Build and sanity-check the three JSONL shapes OpenAI documents, and compare a
+Build and sanity-check the three JSONL shapes OpenAI documented (a chat-messages
+SFT file is also what most other hosts start from), and compare a
 training bill. Runnable, no API calls:
 ```python
 import json
@@ -130,7 +132,6 @@ def training_cost(dataset_tokens, epochs, usd_per_million):
     return dataset_tokens * epochs / 1e6 * usd_per_million
 
 tokens = 2_000_000  # e.g. 4,000 examples x 500 tokens
-print("OpenAI gpt-4.1-mini SFT, 3 epochs: $", training_cost(tokens, 3, 5.00))
 print("Gemini 3.1 Flash-Lite SFT ($0.003 / 1k), 3 epochs: $", training_cost(tokens, 3, 3.00))
 print("Gemini 3.5 Flash SFT ($0.01 / 1k), 3 epochs: $", training_cost(tokens, 3, 10.00))
 print("Bedrock gpt-oss-20b RFT ($80 / hour), 8 training hours: $", 8 * 80.0, "+ grader tokens")
@@ -170,8 +171,7 @@ print(job.name, job.state)
   [[ai-security-privacy-compliance]]).
 
 ## Gotchas
-- Building on OpenAI fine-tuning now is a dead end for new organisations;
-  plan a migration path for existing tunes before 2027-01-06. <!-- valid-until: 2027-01-06 -->
+- Existing OpenAI tunes stop serving with their base models on 2027-01-14. Test an untuned replacement such as `gpt-6-luna` with few-shot prompts, or retrain on another host from your saved dataset. <!-- valid-until: 2027-01-14 -->
 - A tune is pinned to a dated base snapshot; when that snapshot retires the
   tuned model stops serving. Track base-model retirement dates
   ([[openai-gpt]], [[google-gemini]]).

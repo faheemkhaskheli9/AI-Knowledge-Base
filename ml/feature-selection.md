@@ -65,7 +65,7 @@ pipes = {
     "filter: top-10 MI": make_pipeline(StandardScaler(),
                                        SelectKBest(mutual_info_classif, k=10), base),
     "embedded: L1": make_pipeline(StandardScaler(), SelectFromModel(
-        LogisticRegression(penalty="l1", C=0.1, solver="liblinear")), base),
+        LogisticRegression(l1_ratio=1, C=0.1, solver="saga", max_iter=2000)), base),  # L1; scikit-learn >= 1.8
 }
 for name, p in pipes.items():                     # selection is refit inside every fold
     print(f"{name:20s} CV acc {cross_val_score(p, X, y, cv=5).mean():.3f}")

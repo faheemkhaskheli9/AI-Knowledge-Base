@@ -247,6 +247,8 @@ async def chat(q: str, request: Request):
 - [[tool-calling]] - tool arguments also stream as partial JSON.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/system-design/realtime-websockets-sse.md - SSE/WebSocket infrastructure, scaling and reconnects.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/resilience-patterns.md - timeouts, retries and backoff.
+- [[generative-ui-and-agent-frontends]] - typed agent events, state diffs and
+  agent-chosen UI components on top of the stream.
 
 ## References
 - Claude streaming messages: https://platform.claude.com/docs/en/build-with-claude/streaming

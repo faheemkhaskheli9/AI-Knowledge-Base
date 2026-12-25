@@ -242,6 +242,8 @@ print(graph.invoke(Command(resume="yes"), cfg))           # resumes the same thr
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/distributed-systems/idempotency-and-exactly-once.md - idempotency keys for replayed steps.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/distributed-systems/distributed-transactions-and-sagas.md - compensating actions when a multi-step run fails.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/system-design/message-queues-and-streams.md - queues and workers behind background runs.
+- [[generative-ui-and-agent-frontends]] - showing progress and asking for approval
+  while a long run is in flight.
 
 ## References
 - Anthropic, Effective harnesses for long-running agents: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents

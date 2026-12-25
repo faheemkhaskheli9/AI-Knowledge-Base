@@ -190,6 +190,7 @@ print(cell, parent, len(ring), h3.cell_to_latlng(cell))
 - [[graph-neural-networks]] - road and mobility networks as graphs.
 - [[real-estate]] - valuation models that rely on these features.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/case-studies/design-ride-sharing.md
+- [[ai-weather-forecasting]] - gridded atmospheric forecasts as an input layer.
 
 ## References
 - H3 documentation: https://h3geo.org/docs/

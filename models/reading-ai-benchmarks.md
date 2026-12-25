@@ -149,6 +149,7 @@ Pull toward your own eval as stakes rise or as the task gets unusual.
 - [[elo-and-bradley-terry-leaderboard-from-scratch]] - how pairwise votes become a ranking.
 - [[agent-evaluation]] - SWE-bench, tau-bench and other agent benchmarks in depth.
 - [[lm-evaluation-harness-and-lighteval]] - reproducing benchmark numbers on your own hardware.
+- [[open-research-problem-contribution]] - choosing an open problem and bounding it before any number exists.
 
 ## References
 - MMLU: https://arxiv.org/abs/2009.03300 ; MMLU-Pro: https://arxiv.org/abs/2406.01574

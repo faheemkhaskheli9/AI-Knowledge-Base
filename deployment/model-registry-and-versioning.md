@@ -155,6 +155,8 @@ print(prompt.format(ticket="card declined twice"))
 - [[ai-regulation-checklist]] - record-keeping duties a registry helps meet.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/deployment-strategies.md - canary and blue-green rollouts around an alias switch.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/feature-flags.md - flag-style switches between model versions.
+- [[model-and-dataset-documentation]] - the model card and datasheet stored with
+  each registered version.
 
 ## References
 - MLflow Model Registry: https://mlflow.org/docs/latest/ml/model-registry/

@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from io import StringIO
 from pathlib import Path
 
 from build_index import ROOT, SKIP, frontmatter
@@ -34,7 +35,8 @@ NETWORK_MODULES = {"openai", "anthropic", "requests", "httpx", "mcp", "huggingfa
                    "llama_index", "chromadb", "faiss", "ollama", "vllm", "whisper", "openai_whisper",
                    "gradio", "streamlit", "fastapi", "uvicorn", "cv2", "ultralytics", "timm", "google"}
 LIMIT = re.compile(r"<!--\s*check-timeout:\s*(\d+)\s*-->")
-FENCE = re.compile(r"(<!--\s*skip-check:[^>]*-->\s*\n)?```(?:python|py)\n(.*?)```", re.S)
+FENCE = re.compile(r"(?P<indent> {0,3})(?P<fence>`{3,}|~{3,})(?P<info>.*)")
+SKIP_CHECK = re.compile(r"[ \t]*<!--\s*skip-check:[^>]*-->[ \t]*")
 
 
 def imported(code):
@@ -52,8 +54,55 @@ def imported(code):
     return mods
 
 
+def missing_modules(code):
+    """Imported modules that are not installed. A top-level name can be a namespace package shared by
+    several distributions (google.genai, google.colab), so the part below one is looked up as well."""
+    missing = set()
+    for name in imported(code) - {"__future__"}:
+        spec = importlib.util.find_spec(name)
+        if spec is None:
+            missing.add(name)
+        elif spec.origin is None and spec.submodule_search_locations is not None:
+            for n in ast.walk(ast.parse(code)):
+                if isinstance(n, ast.Import):
+                    names = [a.name for a in n.names]
+                elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+                    names = [f"{n.module}.{a.name}" for a in n.names]
+                else:
+                    continue
+                parts = [".".join(x.split(".")[:2]) for x in names if x.startswith(name + ".")]
+                missing.update(p for p in parts if importlib.util.find_spec(p) is None)
+    return sorted(missing)
+
+
 def blocks(text):
-    return [m.group(2) for m in FENCE.finditer(text) if not m.group(1)]
+    """Extract complete Python fences and remove their Markdown indentation."""
+    snippets = []
+    body = []
+    fence = ""
+    indent = 0
+    include = False
+    skip_next = False
+    for line in StringIO(text, newline=None):
+        content = line.rstrip("\n")
+        marker = FENCE.fullmatch(content)
+        if fence:
+            if marker and marker["fence"].startswith(fence) and not marker["info"].strip(" \t"):
+                if include:
+                    snippets.append("".join(body))
+                    body.clear()
+                fence = ""
+            elif include:
+                spaces = len(line) - len(line.lstrip(" "))
+                body.append(line[min(indent, spaces):])
+        elif marker and (marker["fence"][0] != "`" or "`" not in marker["info"]):
+            padding, fence, language = marker.groups()
+            indent = len(padding)
+            include = not skip_next and language.strip(" \t") in {"python", "py"}
+            skip_next = False
+        elif content.strip():
+            skip_next = SKIP_CHECK.fullmatch(content) is not None
+    return snippets
 
 
 def check(path):
@@ -68,7 +117,7 @@ def check(path):
         return rel, "fail", "does not parse (SyntaxError)"
     if mods & NETWORK_MODULES or NEEDS_NETWORK.search(code):
         return rel, "skip", "needs network, credentials or a download"
-    missing = sorted(m for m in mods if m != "__future__" and importlib.util.find_spec(m) is None)
+    missing = missing_modules(code)
     if missing:
         return rel, "skip", "not installed: " + ", ".join(missing)
     with tempfile.TemporaryDirectory() as tmp:

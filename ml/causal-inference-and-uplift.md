@@ -126,6 +126,8 @@ learners with confidence intervals), CausalML (uplift trees and meta-learners).
 - [[recommender-systems]] - online experiments for ranking changes.
 - [[bayesian-and-gaussian-processes]] - Bayesian effect estimates and hierarchical pooling.
 - [[marketing-content]], [[ecommerce-retail]] - main application areas.
+- [[causal-discovery]] - learning a candidate graph from data when no expert DAG
+  exists.
 
 ## References
 - DoWhy: https://www.pywhy.org/dowhy/

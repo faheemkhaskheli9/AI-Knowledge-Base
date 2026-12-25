@@ -141,6 +141,8 @@ With the SDK (`pip install a2a-sdk`), you implement an agent executor and let th
 - [[prompt-injection]] - remote agent output is an injection surface.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/security/oauth2-and-oidc.md - authenticating agent-to-agent calls.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/distributed-systems/idempotency-and-exactly-once.md - safe retries of delegated tasks.
+- [[agentic-commerce-and-payments]] - payment protocols layered on top of
+  agent-to-agent messaging.
 
 ## References
 - A2A repository (Linux Foundation, Apache-2.0, SDK list): https://github.com/a2aproject/A2A

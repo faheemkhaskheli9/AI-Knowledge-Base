@@ -173,6 +173,8 @@ and accounting instead of the per-example loop above.
 - [[deep-learning-training]] - optimizers and normalization choices referenced above.
 - [[data-labeling-and-synthetic-data]] - synthetic data as an alternative to sharing.
 - [[healthcare]], [[finance]] - main cross-silo use cases.
+- [[machine-unlearning]] - removing data from a model after training, when
+  prevention was not enough.
 
 ## References
 - McMahan et al., Communication-Efficient Learning of Deep Networks from Decentralized Data (FedAvg): https://arxiv.org/abs/1602.05629

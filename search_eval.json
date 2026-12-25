@@ -1,0 +1,412 @@
+[
+  {
+    "q": "customer support bot invents refund policies",
+    "expect": [
+      "hallucination-and-grounding",
+      "customer-support"
+    ]
+  },
+  {
+    "q": "answer questions over our internal PDF documents with citations",
+    "expect": [
+      "rag-basics",
+      "advanced-rag"
+    ]
+  },
+  {
+    "q": "how to split long documents into chunks before embedding",
+    "expect": [
+      "chunking-strategies",
+      "rag-basics"
+    ]
+  },
+  {
+    "q": "combine BM25 keyword search with vector search",
+    "expect": [
+      "advanced-rag"
+    ]
+  },
+  {
+    "q": "which vector database should I pick",
+    "expect": [
+      "vector-databases"
+    ]
+  },
+  {
+    "q": "fine-tune a 7B model on a single 24GB GPU",
+    "expect": [
+      "unsloth-finetuning",
+      "fine-tuning-and-peft"
+    ]
+  },
+  {
+    "q": "teach a model preferences from chosen and rejected answers DPO",
+    "expect": [
+      "rlhf-and-preference-optimization"
+    ]
+  },
+  {
+    "q": "shrink a model to 4-bit so that it fits in memory",
+    "expect": [
+      "quantization"
+    ]
+  },
+  {
+    "q": "train a small student model from a large teacher",
+    "expect": [
+      "knowledge-distillation-and-compression"
+    ]
+  },
+  {
+    "q": "serve an open-weight LLM to many concurrent users with high throughput",
+    "expect": [
+      "inference-servers-vllm"
+    ]
+  },
+  {
+    "q": "install Ollama and chat with a local model",
+    "expect": [
+      "ollama"
+    ]
+  },
+  {
+    "q": "compute KV cache memory needed for long context",
+    "expect": [
+      "long-context",
+      "attention-variants-and-efficient-attention",
+      "llm-cost-calculator"
+    ]
+  },
+  {
+    "q": "reduce LLM API bill with prompt caching",
+    "expect": [
+      "prompt-caching-and-cost",
+      "cost-and-latency"
+    ]
+  },
+  {
+    "q": "retry when the LLM API returns 429 rate limit errors",
+    "expect": [
+      "llm-api-rate-limits-and-retries"
+    ]
+  },
+  {
+    "q": "get valid JSON back from the model every time",
+    "expect": [
+      "structured-output"
+    ]
+  },
+  {
+    "q": "let the model call my functions",
+    "expect": [
+      "tool-calling"
+    ]
+  },
+  {
+    "q": "expose my internal service to AI assistants through an MCP server",
+    "expect": [
+      "model-context-protocol"
+    ]
+  },
+  {
+    "q": "defend an agent against prompt injection in web pages",
+    "expect": [
+      "prompt-injection"
+    ]
+  },
+  {
+    "q": "measure whether a prompt change made answers better or worse",
+    "expect": [
+      "llm-evaluation"
+    ]
+  },
+  {
+    "q": "use an LLM as a judge without bias",
+    "expect": [
+      "llm-as-judge-and-eval-driven-development"
+    ]
+  },
+  {
+    "q": "transcribe meetings and label who spoke",
+    "expect": [
+      "speaker-diarization",
+      "speech-to-text"
+    ]
+  },
+  {
+    "q": "generate natural speech audio from text",
+    "expect": [
+      "text-to-speech"
+    ]
+  },
+  {
+    "q": "detect a wake word on a small device",
+    "expect": [
+      "wake-word-detection"
+    ]
+  },
+  {
+    "q": "detect objects in camera images with YOLO",
+    "expect": [
+      "object-detection"
+    ]
+  },
+  {
+    "q": "outline each object at pixel level",
+    "expect": [
+      "segmentation",
+      "segment-anything-sam2"
+    ]
+  },
+  {
+    "q": "extract fields from scanned invoices",
+    "expect": [
+      "document-processing",
+      "document-parsing",
+      "ocr"
+    ]
+  },
+  {
+    "q": "follow the same person across video frames",
+    "expect": [
+      "video-analytics"
+    ]
+  },
+  {
+    "q": "forecast next month's sales for each store",
+    "expect": [
+      "time-series-forecasting"
+    ]
+  },
+  {
+    "q": "find fraudulent credit card transactions with very few positive labels",
+    "expect": [
+      "graph-ml-for-fraud",
+      "anomaly-detection",
+      "imbalanced-data",
+      "finance"
+    ]
+  },
+  {
+    "q": "predict churn from a customer table with gradient boosting",
+    "expect": [
+      "gradient-boosting-tabular"
+    ]
+  },
+  {
+    "q": "recommend products to shoppers from purchase history",
+    "expect": [
+      "recommender-systems"
+    ]
+  },
+  {
+    "q": "explain why the model rejected a loan application with SHAP values",
+    "expect": [
+      "model-interpretability"
+    ]
+  },
+  {
+    "q": "training loss goes to NaN",
+    "expect": [
+      "debugging-neural-network-training"
+    ]
+  },
+  {
+    "q": "model does well in training but badly on the test set overfitting",
+    "expect": [
+      "generalization-in-deep-learning",
+      "bias-variance-and-learning-curves",
+      "regularization-in-deep-learning"
+    ]
+  },
+  {
+    "q": "which optimizer to use AdamW or SGD",
+    "expect": [
+      "optimizers"
+    ]
+  },
+  {
+    "q": "how does self attention work in a transformer",
+    "expect": [
+      "transformers-and-attention"
+    ]
+  },
+  {
+    "q": "text to image generation with diffusion models",
+    "expect": [
+      "image-generation-models",
+      "diffusion-models"
+    ]
+  },
+  {
+    "q": "watch for data drift after deploying a model",
+    "expect": [
+      "mlops-lifecycle",
+      "online-learning-and-concept-drift"
+    ]
+  },
+  {
+    "q": "EU AI Act obligations for a high-risk system",
+    "expect": [
+      "ai-regulation-checklist"
+    ]
+  },
+  {
+    "q": "which Claude model and price should I use",
+    "expect": [
+      "anthropic-claude",
+      "model-selection"
+    ]
+  },
+  {
+    "q": "tune hyperparameters with Optuna",
+    "expect": [
+      "hyperparameter-tuning"
+    ]
+  },
+  {
+    "q": "group customers into segments with k-means",
+    "expect": [
+      "clustering",
+      "k-means-from-scratch"
+    ]
+  },
+  {
+    "q": "estimate the causal effect of a discount campaign uplift",
+    "expect": [
+      "causal-inference-and-uplift"
+    ]
+  },
+  {
+    "q": "prediction intervals with guaranteed coverage",
+    "expect": [
+      "conformal-prediction-and-uncertainty"
+    ]
+  },
+  {
+    "q": "install CUDA and PyTorch on a GPU machine",
+    "expect": [
+      "gpu-cuda-setup"
+    ]
+  },
+  {
+    "q": "coordinate several agents on one task",
+    "expect": [
+      "multi-agent-systems"
+    ]
+  },
+  {
+    "q": "run code written by an LLM safely in a sandbox",
+    "expect": [
+      "sandboxed-code-execution"
+    ]
+  },
+  {
+    "q": "predict the 3D structure of a protein with a ligand bound",
+    "expect": [
+      "protein-structure-and-drug-discovery"
+    ]
+  },
+  {
+    "q": "use a machine learning weather model for wind power forecasts",
+    "expect": [
+      "ai-weather-forecasting"
+    ]
+  },
+  {
+    "q": "run molecular dynamics with a learned interatomic potential instead of DFT",
+    "expect": [
+      "machine-learning-interatomic-potentials"
+    ]
+  },
+  {
+    "q": "delete a user's data from a model that was already trained on it",
+    "expect": [
+      "machine-unlearning"
+    ]
+  },
+  {
+    "q": "let a shopping agent pay for an order safely",
+    "expect": [
+      "agentic-commerce-and-payments"
+    ]
+  },
+  {
+    "q": "stream what the agent is doing to the frontend and ask for approval",
+    "expect": [
+      "generative-ui-and-agent-frontends"
+    ]
+  },
+  {
+    "q": "serve a model on TPUs or Trainium instead of GPUs",
+    "expect": [
+      "ai-accelerators-beyond-gpus"
+    ]
+  },
+  {
+    "q": "how much energy and carbon does each prompt use",
+    "expect": [
+      "energy-and-carbon-footprint-of-ai"
+    ]
+  },
+  {
+    "q": "write a model card and document the training dataset",
+    "expect": [
+      "model-and-dataset-documentation"
+    ]
+  },
+  {
+    "q": "check whether a model has different error rates between demographic groups",
+    "expect": [
+      "fairness-and-bias-in-ml"
+    ]
+  },
+  {
+    "q": "learn a causal graph from observational data",
+    "expect": [
+      "causal-discovery"
+    ]
+  },
+  {
+    "q": "train a policy from logged decisions without exploring in production",
+    "expect": [
+      "offline-reinforcement-learning"
+    ]
+  },
+  {
+    "q": "review agent output that is too long for anyone to check",
+    "expect": [
+      "scalable-oversight"
+    ]
+  },
+  {
+    "q": "train several cooperating agents with only local observations",
+    "expect": [
+      "multi-agent-reinforcement-learning"
+    ]
+  },
+  {
+    "q": "bake sourdough bread with a wetter dough",
+    "expect": []
+  },
+  {
+    "q": "best hiking trails near Lisbon",
+    "expect": []
+  },
+  {
+    "q": "how to renew a passport abroad",
+    "expect": []
+  },
+  {
+    "q": "fix a leaking kitchen faucet",
+    "expect": []
+  },
+  {
+    "q": "chess opening theory for the Sicilian defence",
+    "expect": []
+  },
+  {
+    "q": "centre a div with CSS flexbox",
+    "expect": []
+  }
+]
