@@ -32,11 +32,14 @@ class FreshnessTests(unittest.TestCase):
             folder.mkdir()
             (folder / "example.md").write_text('''---
 title: Example
+category: models
 last_verified: 2000-01-01
 status: draft
 tags: [example]
 use_cases:
   - test freshness
+sources:
+  - https://example.com
 ---
 # Example
 ''', encoding="utf-8")
@@ -55,7 +58,9 @@ use_cases:
             for folder, title, use in (("models", "Example", "pick a model"), ("scenarios", "Chooser", "start here")):
                 (Path(tmp) / folder).mkdir()
                 (Path(tmp) / folder / f"{title.lower()}.md").write_text(
-                    f"---\ntitle: {title}\ncategory: {folder}\nuse_cases:\n  - {use}\n  - second use\n---\n# {title}\n",
+                    f"---\ntitle: {title}\ncategory: {folder}\ntags: [example]\nstatus: draft\n"
+                    f"last_verified: 2026-10-15\nuse_cases:\n  - {use}\n  - second use\n"
+                    f"sources:\n  - https://example.com\n---\n# {title}\n",
                     encoding="utf-8")
             with contextlib.redirect_stdout(io.StringIO()):
                 build_index.main([])
@@ -64,14 +69,15 @@ use_cases:
         self.assertTrue(lines[2].startswith("> "))
         # Same category order as INDEX.md (scenarios first), one link line per topic with its first use case.
         self.assertLess(lines.index("## scenarios"), lines.index("## models"))
-        self.assertIn("- [Chooser](scenarios/chooser.md): start here (status: ?; verified: ?)", lines)
-        self.assertIn("- [Example](models/example.md): pick a model (status: ?; verified: ?)", lines)
+        self.assertIn("- [Chooser](scenarios/chooser.md): start here (status: draft; verified: 2026-10-15)", lines)
+        self.assertIn("- [Example](models/example.md): pick a model (status: draft; verified: 2026-10-15)", lines)
 
     def test_entry_point_links_checked_but_not_indexed(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(build_index, "ROOT", Path(tmp)):
             (Path(tmp) / "concepts").mkdir()
             (Path(tmp) / "concepts" / "tokens.md").write_text(
-                "---\ntitle: Tokens\ncategory: concepts\nuse_cases:\n  - count tokens\n---\n# Tokens\n",
+                "---\ntitle: Tokens\ncategory: concepts\ntags: [tokens]\nstatus: draft\nlast_verified: 2026-10-15\n"
+                "use_cases:\n  - count tokens\nsources:\n  - https://example.com\n---\n# Tokens\n",
                 encoding="utf-8")
             glossary, paths = Path(tmp) / "glossary.md", Path(tmp) / "learning-paths.md"
             glossary.write_text("# Glossary\n\n- **Token** - a unit of text. [[tokens]]\n", encoding="utf-8")

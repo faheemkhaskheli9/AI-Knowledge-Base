@@ -9,6 +9,7 @@ Read the full topic before using its guidance; check last_verified and the offic
 
 - [Topic index](INDEX.md): all topics with tags, use cases, status and verification dates.
 - [Agent instructions](AGENTS.md): how to consult and extend this knowledge base.
+- Command line (Python 3.10+, no install, offline): `python kb.py search "<question>"` ranks topics, `python kb.py read <topic> [section]` prints one, `python kb.py export [--trusted]` writes JSONL records.
 - [Repository overview](README.md): layout and the local browsing tools.
 
 ## scenarios
