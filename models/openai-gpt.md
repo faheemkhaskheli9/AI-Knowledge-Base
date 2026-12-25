@@ -52,7 +52,7 @@ page. Open weights live on the `openai` Hugging Face org: `gpt-oss-20b`,
 Retirements (deprecations page):
 - Already shut down: the gpt-image-1 family (2026-12-01); `gpt-5`, `gpt-5-mini`,
   `gpt-5-nano`, `gpt-5-pro`, `o3` and `o3-pro` (2026-12-11).
-- `tts-1` and `tts-1-hd` shut down 2027-01-06. <!-- valid-until: 2027-01-06 -->
+- `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts` shut down 2027-01-06; replacement `gpt-realtime-2.1-mini`, which needs the Realtime API because `/v1/audio/speech` does not support it. <!-- valid-until: 2027-01-06 -->
 - GPT-4o, `gpt-4.1` and `gpt-4.1-mini` shut down 2027-01-14; replacement `gpt-6-luna`. <!-- valid-until: 2027-01-14 -->
 
 ## When to use / scenarios

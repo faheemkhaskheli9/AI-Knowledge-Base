@@ -38,14 +38,15 @@ search results):
 
 | Model | ID | Status | $/1M in / out |
 |---|---|---|---|
-| Gemini 3.8 Flash | `gemini-3.8-flash` | stable | 1.50 / 7.50 from 2027-01-01; promotional 0.75 / 3.75 until 2026-12-31 <!-- valid-until: 2026-12-31 --> |
+| Gemini 3.8 Flash | `gemini-3.8-flash` | stable | 1.50 / 7.50 standard price, effective 2027-01-01; introductory 0.75 / 3.75 through 2026-12-31 <!-- valid-until: 2026-12-31 --> |
 | Gemini 3.5 Flash-Lite | `gemini-3.5-flash-lite` | stable (GA); 1,048,576 in / 65,536 out tokens (model page) | 0.30 / 2.50 |
 | Gemini 3.1 Pro | `gemini-3.1-pro-preview` | preview | 2.00 / 12.00 (<=200k ctx) |
 | Nano Banana 2 (image) | `gemini-3.1-flash-image` | - | see pricing |
 | Gemini Embedding 2 | (see docs) | - | text 0.20 |
 | Veo 3.1 / Veo 3.1 Lite | `veo-3.1-generate-preview`, `veo-3.1-fast-generate-preview`, `veo-3.1-lite-generate-preview` | shut down on 2026-10-22; use `gemini-omni-1.1-flash` (deprecations page) | - |
 
-Budget Flash at the 2027 price: it doubles on 2027-01-01. Speech has its own IDs
+Budget Flash at the standard price, not the introductory one: every rate doubles
+on 2027-01-01, including Batch (0.375 / 1.875 to 0.75 / 3.75). Speech has its own IDs
 (`gemini-3.8-flash-tts`, `gemini-3.8-flash-lite-tts`). Gemini 2.5 Pro was shut
 down on 2026-10-16. I did not verify context-window sizes other than
 Flash-Lite's.
