@@ -81,14 +81,18 @@ Levers, roughly in order of effort:
 - [[llm-cost-calculator]] - runnable token math: per-request cost, caching, batch, self-host break-even.
 - [[llm-gateways-and-routing]] - model routing, fallbacks and multi-provider gateways.
 - [[llm-observability]] - tracking tokens and latency.
+- [[llm-load-testing-and-benchmarking]] - measuring latency percentiles and goodput under load before launch.
 - [[gpu-cloud-options]] - renting GPUs for self-hosting.
 - [[model-selection]], [[small-language-models]] - cheaper models.
 - [[quantization]] - cheaper self-hosting.
 - [[batch-inference-and-batch-apis]] - discounted async processing for non-urgent jobs.
 - [[low-budget-ai]] - cheapest viable stack, free tiers and local models.
+- [[prompt-compression]] - fewer input tokens per call by pruning retrieved context.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/system-design/caching-strategies.md - response and semantic caching patterns.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/system-design/back-of-envelope-estimation.md - estimating load, tokens and cost up front.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/capacity-planning-and-autoscaling.md - capacity for self-hosted serving.
+- [[energy-and-carbon-footprint-of-ai]] - the same efficiency levers, measured in
+  energy, carbon and water.
 
 ## References
 - Check your provider's pricing and model pages (volatile).

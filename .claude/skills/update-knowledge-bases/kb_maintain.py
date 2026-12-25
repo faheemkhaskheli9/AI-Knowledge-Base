@@ -30,8 +30,10 @@ REPOS = {
     "Software-Engineering-KnowledgeBase": (
         [("index tests", ["{py}", "test_build_index.py"]),
          ("index", ["{py}", "build_index.py"]),
+         ("search tests", ["{py}", "test_kb.py"]),
          ("webapp", ["{py}", "webapp/test_server.py"])],
-        [("topic code", ["{py}", "check_code.py"])]),
+        [("code checker tests", ["{py}", "test_check_code.py"]),
+         ("topic code", ["{py}", "check_code.py"])]),
     "Cyber-Security-Knowledge-Base": (
         [("kb lint", ["bash", "scripts/check-kb.sh"]),
          ("audit parses", ["bash", "-n", "scripts/audit.sh"]),

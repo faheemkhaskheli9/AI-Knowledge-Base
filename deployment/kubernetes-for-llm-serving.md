@@ -133,6 +133,7 @@ With a 120 s cold start the queue grows for two minutes before help arrives. Kee
 - Spot/preemptible GPU nodes are cheap but evict; keep at least one on-demand replica for user-facing traffic.
 
 ## Related
+- [[disaggregated-prefill-and-kv-cache-offloading]] - llm-d and Dynamo: cache-aware routing, P/D disaggregation and KV tiers.
 - [[inference-servers-vllm]] - the server running in each pod.
 - [[sglang-and-tensorrt-llm]] - alternative engines with the same deployment shape.
 - [[onnx-and-triton-inference-server]] - Triton/KServe for non-LLM models.
@@ -141,6 +142,9 @@ With a 120 s cold start the queue grows for two minutes before help arrives. Kee
 - [[llm-gateways-and-routing]] - the API layer in front of the cluster.
 - [[llm-observability]] - the metrics autoscaling depends on.
 - [[mlops-lifecycle]] - rollout and model versioning.
+- [[model-weight-loading-and-cold-starts]] - shared model caches, streaming loaders and startup probes.
+- [[ray-serve-bentoml-and-litserve]] - Ray Serve (on KubeRay), BentoML and LitServe compared.
+- [[inference-server-and-gpu-metrics]] - the server and DCGM GPU metrics behind autoscaling and alerts.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/kubernetes-basics.md - Kubernetes objects and probes.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/capacity-planning-and-autoscaling.md - autoscaling theory and headroom.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/deployment-strategies.md - canary and blue-green rollouts of a new model.

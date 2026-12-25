@@ -84,6 +84,9 @@ TGI: Hugging Face states it is in maintenance mode and recommends vLLM, SGLang, 
 - Throughput figures from blogs depend on prompt/output length mix; benchmark your own traffic.
 
 ## Related
+- [[disaggregated-prefill-and-kv-cache-offloading]] - prefill/decode disaggregation and KV offloading connectors (NIXL, LMCache, OffloadingConnector).
+- [[tool-calling-with-self-hosted-models]] - `--tool-call-parser`, chat templates and strict tool calls.
+- [[speculative-decoding-in-serving]] - `--speculative-config` with EAGLE, MTP, draft models and n-gram.
 - [[gpu-cuda-setup]] - VRAM sizing and drivers.
 - [[serving-with-fastapi]] - application layer in front of the server.
 - [[cost-and-latency]] - when self-hosting pays off.
@@ -93,6 +96,12 @@ TGI: Hugging Face states it is in maintenance mode and recommends vLLM, SGLang, 
 - [[kubernetes-for-llm-serving]] - KServe/KubeRay, GPU scheduling and queue-depth autoscaling.
 - [[batch-inference-and-batch-apis]] - offline vLLM jobs versus provider batch APIs.
 - [[vllm-local-setup]] - installing vLLM on Linux/WSL2/Docker and fixing common start-up errors.
+- [[llm-load-testing-and-benchmarking]] - measuring TTFT, TPOT and goodput with `vllm bench serve` before launch.
+- [[embedding-and-reranker-serving]] - serving embedding and reranker (pooling) models instead of generators.
+- [[multi-lora-adapter-serving]] - many LoRA fine-tunes on one shared base model (`--enable-lora`).
+- [[quantizing-llms-for-serving]] - FP8, INT8 and W4A16 checkpoints with llm-compressor, and the FP8 KV cache.
+- [[model-weight-loading-and-cold-starts]] - cutting replica start-up time and sleeping idle engines.
+- [[inference-server-and-gpu-metrics]] - vLLM's `/metrics`, dashboards and alerts on queue, KV cache and TTFT.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/system-design/load-balancing.md - spreading requests across GPU replicas.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/capacity-planning-and-autoscaling.md - sizing and autoscaling the fleet.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/kubernetes-basics.md - running the server on a cluster.

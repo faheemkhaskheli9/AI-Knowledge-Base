@@ -107,6 +107,7 @@ model.save("ppo_cartpole")
 - Offline RL overestimates actions the log never tried; use methods built for it (CQL, IQL), not plain off-policy algorithms.
 
 ## Related
+- [[reliable-reinforcement-learning-evaluation]] - reproducible seeded comparisons, held-out tasks and uncertainty-aware performance.
 - [[ml-fundamentals]] - where RL sits next to supervised and unsupervised learning.
 - [[neural-network-fundamentals]] - function approximators for deep RL.
 - [[rlhf-and-preference-optimization]] - RL applied to aligning LLMs.
@@ -116,6 +117,10 @@ model.save("ppo_cartpole")
 - [[vision-language-action-models]] - imitation-learned robot policies built on VLMs; sim-to-real.
 - [[dqn-from-scratch-numpy]] - DQN built in NumPy: replay buffer, target network, double DQN on CartPole.
 - [[mcts-from-scratch]] - Monte Carlo tree search (UCT) built by hand on tic-tac-toe.
+- [[offline-reinforcement-learning]] - learning from logged interactions when you
+  cannot explore.
+- [[multi-agent-reinforcement-learning]] - several policies in one environment,
+  trained centrally and executed locally.
 
 ## References
 - Sutton & Barto, *Reinforcement Learning: An Introduction*, 2nd ed.: http://incompleteideas.net/book/the-book-2nd.html

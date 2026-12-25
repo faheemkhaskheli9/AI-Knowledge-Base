@@ -88,8 +88,8 @@ Own retry wrapper for rate limits beyond SDK defaults: catch the SDK's rate-limi
 - Streaming and long outputs need larger timeouts; a 60 s default may cut long generations.
 - Retried non-idempotent calls (tools with side effects) can run twice; design for idempotency.
 - Count output limits explicitly (`max_tokens` is required by Anthropic's Messages API).
-- The Anthropic Python SDK v1.0+ removes `temperature`, `top_p` and `top_k`: passing one raises `TypeError` before any request is sent. Over raw HTTP or other SDKs, a non-default value on Claude 4.7 and later models (Opus 4.7 onward) returns a 400 error. Delete these arguments when upgrading the SDK or the model, and steer output through the prompt (source: Anthropic model deprecations page, "API parameter deprecations").
-- Deprecated model IDs keep working until their retirement date, then every request fails: `claude-sonnet-4-5-20250929` retires on the Claude API 2026-11-30, replaced by `claude-sonnet-5-5`. Keep the ID in config (as above) so a swap is a config change. <!-- valid-until: 2026-11-30 -->
+- The Anthropic Python SDK v1.0+ removes `temperature`, `top_p` and `top_k`: passing one raises `TypeError` before any request is sent. Over raw HTTP or other SDKs, a non-default value on Claude 4.7 and later models (Opus 4.7 onward) returns a 400 error. Delete these arguments when upgrading the SDK or the model, and steer output through the prompt; API version `2026-10-21` rejects them at any value (source: Anthropic model deprecations page, "API parameter deprecations").
+- Deprecated model IDs keep working until their retirement date, then every request fails: `claude-sonnet-4-5-20250929` was retired on the Claude API on 2026-11-30 (replacement: `claude-sonnet-5-6`) and now returns a 404 `not_found_error`. Keep the ID in config (as above) so a swap is a config change.
 - Corporate proxies: set `HTTPS_PROXY` or pass a custom `httpx` client.
 
 ## Related
@@ -98,6 +98,7 @@ Own retry wrapper for rate limits beyond SDK defaults: catch the SDK's rate-limi
 - [[cost-and-latency]] - controlling spend.
 - [[ai-security-privacy-compliance]] - secrets and data handling.
 - [[llm-observability]] - logging calls.
+- [[llm-api-rate-limits-and-retries]] - which errors to retry, backoff with jitter and client-side throttling beyond the SDK defaults.
 
 ## References
 - Anthropic SDKs: https://platform.claude.com/docs/en/cli-sdks-libraries/overview

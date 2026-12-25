@@ -255,8 +255,12 @@ LangSmith / Braintrust / Langfuse datasets with experiment comparison.
 - [[prompt-engineering]] - what the loop iterates on.
 - [[llm-observability]] - sampling production traffic into the golden set.
 - [[workflows-vs-agents]] - per-step evals are easier for fixed workflows.
+- [[user-feedback-and-human-review]] - collecting the human labels a judge is calibrated against.
+- [[testing-llm-applications]] - which checks belong in per-commit tests vs eval gates.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/testing/snapshot-and-golden-testing.md - golden-file testing, the deterministic cousin of golden eval sets.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/ci-cd-pipelines.md - where the eval gate sits in the pipeline.
+- [[scalable-oversight]] - critique, debate and audit sampling when the output is
+  too large or technical to check.
 
 ## References
 - Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena: https://arxiv.org/abs/2306.05685

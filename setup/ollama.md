@@ -86,6 +86,8 @@ export OLLAMA_HOST=0.0.0.0:11434
 - Tool calling and structured output depend on the specific model's support.
 
 ## Related
+- [[amd-rocm-setup]] - running Ollama on AMD GPUs with ROCm, overrides or Vulkan.
+- [[tool-calling-with-self-hosted-models]] - Ollama tool calling vs vLLM and llama.cpp, argument shapes.
 - [[llama-cpp-gguf]] - the underlying runtime and GGUF files.
 - [[unsloth-finetuning]] - fine-tune a model and export GGUF to load in Ollama.
 - [[small-language-models]] - models that suit local hardware.
@@ -93,6 +95,8 @@ export OLLAMA_HOST=0.0.0.0:11434
 - [[quantization]] - what the tags mean.
 - [[api-sdk-setup]] - OpenAI SDK usage.
 - [[lm-studio-and-jan]] - GUI desktop apps with the same OpenAI-style local server.
+- [[open-webui]] - a multi-user web chat UI on top of Ollama.
+- [[intel-gpu-and-openvino-setup]] - Ollama on Intel GPUs through Vulkan.
 
 ## References
 - API docs: https://github.com/ollama/ollama/blob/main/docs/api.md

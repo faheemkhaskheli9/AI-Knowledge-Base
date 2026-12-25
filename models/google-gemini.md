@@ -8,9 +8,10 @@ use_cases:
   - "add video generation to a media-production tool"
   - "embed text, images and audio into one vector space for search"
 status: draft
-last_verified: 2026-10-15
+last_verified: 2026-12-25
 sources:
   - https://ai.google.dev/gemini-api/docs/models
+  - https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash
   - https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
   - https://ai.google.dev/gemini-api/docs/pricing
   - https://ai.google.dev/gemini-api/docs/deprecations
@@ -26,26 +27,28 @@ and embedding models.
 
 ## Key concepts
 - Flash = speed/price workhorse; Flash-Lite = cheapest; Pro = deepest reasoning.
-- Preview vs stable: Pro was still a `-preview` ID on 2026-10-03; preview IDs
+- Preview vs stable: Pro was still a `-preview` ID on 2026-12-25; preview IDs
   can change or be retired quickly.
 - Native multimodality: text, image, audio, video input; separate models for
   generating images, video, music and speech.
 - Open-weight sibling family: Gemma (see [[small-language-models]]).
 
-Current IDs as of 2026-10 (source: models + pricing pages):
+Current IDs as of 2026-12-25 (source: models + pricing pages, read through
+search results):
 
 | Model | ID | Status | $/1M in / out |
 |---|---|---|---|
-| Gemini 3.8 Flash | `gemini-3.8-flash` | stable | 0.75 / 3.75 (to 2026-12-31) <!-- valid-until: 2026-12-31 --> |
+| Gemini 3.8 Flash | `gemini-3.8-flash` | stable | 1.50 / 7.50 from 2027-01-01; promotional 0.75 / 3.75 until 2026-12-31 <!-- valid-until: 2026-12-31 --> |
 | Gemini 3.5 Flash-Lite | `gemini-3.5-flash-lite` | stable (GA); 1,048,576 in / 65,536 out tokens (model page) | 0.30 / 2.50 |
 | Gemini 3.1 Pro | `gemini-3.1-pro-preview` | preview | 2.00 / 12.00 (<=200k ctx) |
 | Nano Banana 2 (image) | `gemini-3.1-flash-image` | - | see pricing |
 | Gemini Embedding 2 | (see docs) | - | text 0.20 |
-| Veo 3.1 / Veo 3.1 Lite | `veo-3.1-generate-preview`, `veo-3.1-fast-generate-preview`, `veo-3.1-lite-generate-preview` | preview; shut down 2026-10-22, replacement `gemini-omni-1.1-flash` (deprecations page) <!-- valid-until: 2026-10-22 --> | see pricing |
+| Veo 3.1 / Veo 3.1 Lite | `veo-3.1-generate-preview`, `veo-3.1-fast-generate-preview`, `veo-3.1-lite-generate-preview` | shut down on 2026-10-22; use `gemini-omni-1.1-flash` (deprecations page) | - |
 
-The docs state prices rise on 2027-01-01 and that earlier Flash versions are
-deprecated. Context-window sizes other than Flash-Lite's are not listed
-here; read each model's page.
+Budget Flash at the 2027 price: it doubles on 2027-01-01. Speech has its own IDs
+(`gemini-3.8-flash-tts`, `gemini-3.8-flash-lite-tts`). Gemini 2.5 Pro was shut
+down on 2026-10-16. I did not verify context-window sizes other than
+Flash-Lite's.
 
 ## When to use / scenarios
 - Video/audio/PDF understanding in one API call.
@@ -80,7 +83,8 @@ print(r.text)
 ## Gotchas
 - Fast version churn: your pinned ID may be deprecated within months.
 - Preview models carry no stability guarantees.
-- Prices listed are promotional through 2026-12-31 for Flash.
+- A cost model built on Flash's 2026 promotional price is wrong by a factor of
+  two from 2027-01-01.
 
 ## Related
 - [[model-selection]] - cross-provider guide.

@@ -14,7 +14,6 @@ import sys
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
 from build_index import ROOT, SKIP, frontmatter
 
@@ -28,39 +27,35 @@ HEADERS = {  # some sites answer 406 without browser-like Accept headers
 ANNOTATE = os.environ.get("GITHUB_ACTIONS") == "true"  # ::warning:: / ::error:: lines in the run summary
 
 
-def locate(f):
-    """A file argument as a path inside the repo: relative to the current folder, else to the repo root."""
-    root = ROOT.resolve()
-    for p in (Path(f), ROOT / f):
-        p = p.resolve()
-        if p.is_file() and p.is_relative_to(root):
-            return p
-    return None
-
-
 def topics(files):
     if files:
-        return [locate(f) for f in files]
+        return [ROOT / f for f in files]
     return [p for p in sorted(ROOT.rglob("*.md"))
             if p.name not in SKIP and not p.relative_to(ROOT).as_posix().startswith(".")]
 
 
-def clean(url):
-    """Drop trailing punctuation picked up from prose; keep a `)` that closes one in the URL (Wikipedia, DOIs)."""
-    while url:
-        if url[-1] in ".,;\"'":
-            url = url[:-1]
-        elif url[-1] == ")" and url.count(")") > url.count("("):
-            url = url[:-1]
-        else:
-            return url
+def clean_url(url):
+    """Strip trailing prose punctuation, retaining balanced URL parentheses.
+
+    >>> clean_url("https://en.wikipedia.org/wiki/Phi_(language_model)")
+    'https://en.wikipedia.org/wiki/Phi_(language_model)'
+    >>> clean_url("https://example.org/a_(b)).")
+    'https://example.org/a_(b)'
+    >>> clean_url("https://example.org/a.,;")
+    'https://example.org/a'
+    >>> clean_url("https://example.org/a_(b_(c))")
+    'https://example.org/a_(b_(c))'
+    """
+    url = url.rstrip('.,;').rstrip('"').rstrip("'")
+    while url.endswith(")") and url.count("(") < url.count(")"):
+        url = url[:-1]
     return url
 
 
 def urls_of(text):
     srcs = (frontmatter(text) or {}).get("sources", [])
     srcs = [srcs] if isinstance(srcs, str) else srcs
-    return [clean(u) for s in srcs for u in re.findall(r"https?://\S+", s)]
+    return [clean_url(u) for s in srcs for u in re.findall(r"https?://\S+", s)]
 
 
 def status(url):
@@ -78,10 +73,6 @@ def status(url):
 
 
 def main(files):
-    absent = [f for f in files if not locate(f)]
-    if absent:
-        print(f"no such file inside {ROOT}: {', '.join(absent)}", file=sys.stderr)
-        return 2
     by_file = {p.relative_to(ROOT).as_posix(): urls_of(p.read_text(encoding="utf-8")) for p in topics(files)}
     unique = sorted({u for urls in by_file.values() for u in urls})
     with ThreadPoolExecutor(16) as pool:

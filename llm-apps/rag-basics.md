@@ -89,6 +89,7 @@ def answer(q: str, k=4, max_dist=0.8):
 - Evaluate on real user questions, including unanswerable ones.
 
 ## Related
+- [[rag-evaluation]] - retrieval metrics, faithfulness and Ragas for this pipeline.
 - [[chunking-strategies]] - fixed, recursive, semantic and late chunking, contextual retrieval, and how to evaluate them.
 - [[multimodal-rag]] - retrieval when answers live in tables, charts and page images.
 - [[advanced-rag]] - hybrid search, reranking, GraphRAG, contextual retrieval.
@@ -97,6 +98,7 @@ def answer(q: str, k=4, max_dist=0.8):
 - [[document-parsing]] - upstream text quality.
 - [[llm-evaluation]] - measuring retrieval and faithfulness.
 - [[agent-memory]] - RAG as long-term memory.
+- [[permission-aware-rag-and-multi-tenancy]] - filtering retrieval by tenant and document ACLs so users only see chunks they may read.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/system-design/search-systems.md - keyword search and ranking infrastructure.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/data/batch-and-stream-processing.md - keeping the index in sync with source data.
 

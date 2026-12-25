@@ -10,7 +10,7 @@ Four repos share one layout idea (topics + generated index + checks) and one loc
 | Repo | Topics | Rules | Checks CI runs |
 |---|---|---|---|
 | `AI-Knowledge-Base` | category folders, frontmatter | `AGENTS.md` | `build_index.py --strict`, `check_code.py`, `manage.py test webapp` |
-| `Software-Engineering-KnowledgeBase` | category folders, frontmatter | `AGENTS.md` | `test_build_index.py`, `build_index.py`, `check_code.py` |
+| `Software-Engineering-KnowledgeBase` | category folders, frontmatter | `AGENTS.md` | `test_build_index.py`, `build_index.py`, `test_kb.py`, `webapp/test_server.py`, `test_check_code.py`, `check_code.py` |
 | `Cyber-Security-Knowledge-Base` | `kb/NN-area/`, fixed headings | `CONTRIBUTING.md` | `scripts/check-kb.sh`, `bash -n`, `audit.sh` |
 | `Brain` | category folders, frontmatter | `AGENTS.md`, `CONTRIBUTING.md` | `ruff`, `build_index.py`, `run_code_blocks.py`, game tests |
 

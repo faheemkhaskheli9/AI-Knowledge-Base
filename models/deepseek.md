@@ -8,10 +8,12 @@ use_cases:
   - "run bulk document summarisation at the lowest price per token"
   - "use DeepSeek through the Anthropic-format endpoint in an existing client"
 status: draft
-last_verified: 2026-10-03
+last_verified: 2026-12-25
 sources:
   - https://api-docs.deepseek.com/
   - https://api-docs.deepseek.com/quick_start/pricing
+  - https://api-docs.deepseek.com/updates
+  - https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
   - https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash
   - https://huggingface.co/deepseek-ai
 ---
@@ -24,14 +26,14 @@ on the V4.1-Flash card) and sells a very low-priced API compatible with both
 OpenAI and Anthropic request formats.
 
 ## Key concepts
-- API model IDs (2026-10): `deepseek-flash` (DeepSeek-V4.1-Flash, default,
-  supports vision) and `deepseek-v4-pro` (V4-Pro-0813, no vision). Both: 1M
+- API model IDs (2026-12): `deepseek-flash` (DeepSeek-V4.1-Flash, default,
+  supports vision; build 1214 since 2026-12-14, same name and price) and `deepseek-v4-pro` (V4-Pro-0813, no vision). Both: 1M
   context, 384K max output, thinking mode, JSON output, tool calls.
 - Old names like `deepseek-v4-flash` are retired and routed to Flash pricing.
 - Pricing per 1M tokens (pricing page, ranges reflect peak/off-peak; off-peak is
   half): Flash input miss $0.15-0.3, output $0.6-1.2, cache-hit input
   $0.003-0.006; Pro input miss $0.66-1.32, output $1.98-3.96.
-- Open weights: V4.1-Flash is 552B backbone MoE (8B active at prefill, 16B at
+- Open weights: V4.1-Flash (newest checkpoint `DeepSeek-V4.1-Flash-1214`) is 552B backbone MoE (8B active at prefill, 16B at
   decode), MIT license, continuous reasoning-effort setting 1-100. HF org also
   lists V4-Pro-0813 (1.7T) and a vision experiment.
 - Base URLs: `https://api.deepseek.com` (OpenAI format) and
@@ -69,6 +71,8 @@ print(r.choices[0].message.content)
 
 ## Gotchas
 - Prices vary by time of day and cache hit/miss; model cost with both.
+- `deepseek-flash` is a moving name: builds 1017 and 1214 replaced the model
+  behind it. Re-run your evals after an update, or self-host a dated checkpoint.
 - Concurrency limits apply (Flash 2500, Pro 500 per docs).
 - Check data-processing terms and jurisdiction before sending sensitive data.
 
@@ -81,4 +85,6 @@ print(r.choices[0].message.content)
 
 ## References
 - https://api-docs.deepseek.com/quick_start/pricing
+- https://api-docs.deepseek.com/updates
+- https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
 - https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash

@@ -42,7 +42,7 @@ Current options as of 2026-10:
 | Qwen3-Embedding-8B | open, Apache 2.0 | 32K context, up to 4096 dims, 100+ languages, MTEB multilingual 70.58 at #1 on 2025-06-05 (stale) |
 | Mistral Embed, Codestral Embed | API (Premier) | see [[mistral]] |
 
-This table does not reflect the live MTEB ranking; check it before deciding. Other
+I could not fetch the live MTEB ranking; check it before deciding. Other
 providers (Cohere Embed, for one) also sell embedding APIs; this table does
 not cover them, so take their limits and prices from the vendor's own docs.
 
@@ -89,7 +89,10 @@ print(len(v.data[0].embedding))
 - [[vector-databases]] - where vectors live.
 - [[image-retrieval-clip-search]] - CLIP/SigLIP image search and near-duplicate detection.
 - [[rerankers]] - second-stage ranking.
+- [[embedding-and-reranker-serving]] - self-hosting embedders and rerankers (TEI, vLLM), batching and caching.
+- [[embedding-fine-tuning]] - adapting an open embedder to your domain with in-batch negatives and hard negatives.
 - [[model-licenses]] - open model licenses.
+- [[embedding-model-migration-and-reindexing]] - moving an existing index to the model you chose.
 
 ## References
 - https://developers.openai.com/api/docs/guides/embeddings

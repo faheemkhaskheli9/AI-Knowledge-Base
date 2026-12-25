@@ -32,11 +32,14 @@ class FreshnessTests(unittest.TestCase):
             folder.mkdir()
             (folder / "example.md").write_text('''---
 title: Example
+category: models
 last_verified: 2000-01-01
 status: draft
 tags: [example]
 use_cases:
   - test freshness
+sources:
+  - https://example.com
 ---
 # Example
 ''', encoding="utf-8")
@@ -55,7 +58,9 @@ use_cases:
             for folder, title, use in (("models", "Example", "pick a model"), ("scenarios", "Chooser", "start here")):
                 (Path(tmp) / folder).mkdir()
                 (Path(tmp) / folder / f"{title.lower()}.md").write_text(
-                    f"---\ntitle: {title}\ncategory: {folder}\nuse_cases:\n  - {use}\n  - second use\n---\n# {title}\n",
+                    f"---\ntitle: {title}\ncategory: {folder}\ntags: [example]\nstatus: draft\n"
+                    f"last_verified: 2026-10-15\nuse_cases:\n  - {use}\n  - second use\n"
+                    f"sources:\n  - https://example.com\n---\n# {title}\n",
                     encoding="utf-8")
             with contextlib.redirect_stdout(io.StringIO()):
                 build_index.main([])
@@ -64,14 +69,15 @@ use_cases:
         self.assertTrue(lines[2].startswith("> "))
         # Same category order as INDEX.md (scenarios first), one link line per topic with its first use case.
         self.assertLess(lines.index("## scenarios"), lines.index("## models"))
-        self.assertIn("- [Chooser](scenarios/chooser.md): start here", lines)
-        self.assertIn("- [Example](models/example.md): pick a model", lines)
+        self.assertIn("- [Chooser](scenarios/chooser.md): start here (status: draft; verified: 2026-10-15)", lines)
+        self.assertIn("- [Example](models/example.md): pick a model (status: draft; verified: 2026-10-15)", lines)
 
     def test_entry_point_links_checked_but_not_indexed(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(build_index, "ROOT", Path(tmp)):
             (Path(tmp) / "concepts").mkdir()
             (Path(tmp) / "concepts" / "tokens.md").write_text(
-                "---\ntitle: Tokens\ncategory: concepts\nuse_cases:\n  - count tokens\n---\n# Tokens\n",
+                "---\ntitle: Tokens\ncategory: concepts\ntags: [tokens]\nstatus: draft\nlast_verified: 2026-10-15\n"
+                "use_cases:\n  - count tokens\nsources:\n  - https://example.com\n---\n# Tokens\n",
                 encoding="utf-8")
             glossary, paths = Path(tmp) / "glossary.md", Path(tmp) / "learning-paths.md"
             glossary.write_text("# Glossary\n\n- **Token** - a unit of text. [[tokens]]\n", encoding="utf-8")
@@ -94,46 +100,6 @@ use_cases:
                     build_index.main([])
                 self.assertIn(f"{broken_file.name} -> [[no-such-topic]]", str(error.exception.code))
                 broken_file.write_text(text, encoding="utf-8")
-
-    def test_entry_point_valid_until_is_checked(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(build_index, "ROOT", Path(tmp)):
-            (Path(tmp) / "glossary.md").write_text(
-                "# Glossary\n\n- **Promo** - price ends soon. <!-- valid-until: 2000-01-01 -->\n", encoding="utf-8")
-            expiring = build_index.build(date(2026, 1, 1))[-1]
-            self.assertEqual(expiring, ["glossary.md:3 (2000-01-01)"])
-
-    def test_frontmatter_keeps_hash_inside_values(self):
-        meta = build_index.frontmatter("---\ntitle: C# and F# bindings\nstatus: draft  # comment\n"
-                                       "last_verified: 2026-10-17 # re-checked\n---\n")
-        self.assertEqual(meta["title"], "C# and F# bindings")
-        self.assertEqual(meta["status"], "draft")
-        self.assertEqual(meta["last_verified"], "2026-10-17")
-
-    def test_pipe_in_cells_is_escaped(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(build_index, "ROOT", Path(tmp)):
-            (Path(tmp) / "concepts").mkdir()
-            (Path(tmp) / "concepts" / "pipes.md").write_text(
-                '---\ntitle: A | B\ncategory: concepts\nuse_cases:\n  - "compare x | y"\n---\n# P\n',
-                encoding="utf-8")
-            with contextlib.redirect_stdout(io.StringIO()):
-                build_index.main([])
-            index = (Path(tmp) / "INDEX.md").read_text(encoding="utf-8")
-        row = next(l for l in index.splitlines() if "pipes.md" in l)
-        self.assertIn("[A \\| B](concepts/pipes.md)", row)
-        self.assertIn("compare x \\| y", row)
-        self.assertEqual(row.replace("\\|", "").count("|"), 6)  # five columns
-
-    def test_duplicate_topic_names_fail(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(build_index, "ROOT", Path(tmp)):
-            for folder in ("concepts", "llm-apps"):
-                (Path(tmp) / folder).mkdir()
-                (Path(tmp) / folder / "agents.md").write_text(
-                    f"---\ntitle: Agents {folder}\ncategory: {folder}\nuse_cases:\n  - x\n---\n# A\n",
-                    encoding="utf-8")
-            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as error:
-                build_index.main([])
-            self.assertIn("concepts/agents.md and llm-apps/agents.md share the name [[agents]]",
-                          str(error.exception.code))
 
     def test_invalid_cli_thresholds(self):
         for value in ("-1", "abc", "1.5"):

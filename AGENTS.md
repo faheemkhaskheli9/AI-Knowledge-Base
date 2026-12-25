@@ -5,6 +5,19 @@ setup/code, deployment, and the real-world scenarios each one fits.
 
 ## Consulting it
 
+Fastest, if you can run commands (offline, stdlib only, no install):
+
+```sh
+python kb.py search "answers ignore the documents I retrieved"   # ranked sections; -n 10, --json
+python kb.py read rag-basics                                     # whole topic; add a section name to read one
+```
+
+Search matches words, not meaning: use the terms a textbook would, and try two or three wordings.
+A `WEAK` result matches only part of the question, so read it before relying on it. When nothing
+comes close, `search` exits 1: say that the base does not cover it instead of guessing.
+
+Otherwise:
+
 1. Read `INDEX.md`. Match your task against the **Tags** and **Use when** columns.
    `llms.txt` is a shorter one-line-per-topic list of the same rows.
 2. Read the **full** matched file(s), not just the index row. Follow `[[links]]`
@@ -18,7 +31,14 @@ setup/code, deployment, and the real-world scenarios each one fits.
    and the decision depends on it, check the linked official source first.
 5. Mention which file(s) informed your work.
 
-Quick search without reading the index: `grep -ril "<keyword>" --include=*.md .`
+Without a shell, or for a broad question, start at `INDEX.md`; plain text search is
+`grep -ril "<keyword>" --include=*.md .`
+
+To load the base into a retrieval system: `python kb.py export > kb.jsonl` (one record per `##`
+section: id, path, anchor, tags, sources, hashes, `fresh_until`, `stale`, `expires`, `expired`).
+`code_check` says whether the topic's code ran and `evidence_review` whether a second reader checked
+its claims; one does not imply the other. `--trusted` keeps `stable` topics that are neither stale nor
+expired. `license` is null because this repo has no license file: that is not a permission to reuse.
 
 ## Adding or editing a topic
 
@@ -33,15 +53,19 @@ Quick search without reading the index: `grep -ril "<keyword>" --include=*.md .`
    overview (not from-scratch) topic also needs a link from a `scenarios/` file,
    usually a row in `scenarios/scenario-chooser.md`.
 5. Run `python build_index.py` (stdlib only). It regenerates `INDEX.md` and `llms.txt`, fails
-   on missing frontmatter or a broken `[[link]]` (in topics, `glossary.md` and `learning-paths.md`,
-   which are not topics themselves) or on two topic files with the same filename (a `[[link]]`
-   names a file by its name alone), and warns on orphan topics
+   on invalid frontmatter (a missing, duplicate or unknown key, a `category` that is not the folder, a
+   `last_verified` that is malformed or in the future), on two topics that share a file name or `id`,
+   and on a broken `[[link]]` or `[[link#heading]]` (in topics, `glossary.md` and `learning-paths.md`,
+   which are not topics themselves), and warns on orphan topics
    and on overview topics no scenario links to. CI runs it with `--strict`,
    which turns those two warnings into failures (stale warnings stay warnings).
 6. Run `python check_code.py <your file>`. It runs the file's python blocks (needs
    numpy etc. installed). Mark a deliberate fragment with `<!-- skip-check: reason -->`
    above its fence; give a slow benchmark `<!-- check-timeout: 900 -->`.
 7. Use LF line endings and UTF-8.
+8. Add a question a user might ask to `search_eval.json` and run `python -m unittest test_kb`.
+9. Renaming a topic: add `id: <old-file-name>` to its frontmatter, so exported ids and
+   `kb.py read <old-name>` keep working. Update the `[[links]]` that name it.
 
 ### Status
 - `draft`: new, or its code has not been run by `check_code.py`.
@@ -89,20 +113,23 @@ symptom, steps to reproduce, the cause with `file:line` when known, and a sugges
 | `deployment/` | Serving, scaling, cost/latency, MLOps, monitoring |
 | `scenarios/` | Industry/problem -> recommended approach, linking the files above |
 
+## Cross-repository ChatGPT routing
+
+For ChatGPT (as well as other assistants), the [shared KB router](CHATGPT-KB-ROUTER.md) lists the AI, software engineering, cybersecurity, medical, game design and private personal repositories, retrieval entry points and access limits. Only load the relevant full topics in the current session; this file does not create automatic synchronization.
+
 ## Sibling knowledge bases
 | Repo | Holds | `webapp/` |
 |---|---|---|
 | `faheemkhaskheli9/AI-Knowledge-Base` (this one) | AI models, concepts, setup, deployment, scenarios | yes |
-| `faheemkhaskheli9/Software-Engineering-KnowledgeBase` | system design: load balancing, caching, queues, rate limits, resilience, SLOs, observability, security, testing | yes |
+| `faheemkhaskheli9/Software-Engineering-KnowledgeBase` | system design: load balancing, caching, queues, rate limits, resilience, SLOs, observability, security, testing; has its own `kb.py` | yes |
 | `faheemkhaskheli9/Personal-Knowledge-Base` (private) | the owner's profile, CVs and per-project notes | yes |
-| `faheemkhaskheli9/Brain` | neuroscience for brain-like AI: anatomy, function, learning, simulations, Brain World game | yes |
 | `faheemkhaskheli9/Cyber-Security-Knowledge-Base` | security topics | yes |
+| `faheemkhaskheli9/Medical-Knowledge-Base` | clinical reference, medication safety and healthcare AI | no |
+| `faheemkhaskheli9/Game-Design-KnowledgeBase` | game design: loops, balance, progression, game feel, levels, narrative, playtesting; has `search.py` | no |
 
 If a task could use another one and it is not in the session, attach it with `add_repo` (read access
 is enough unless you need to push) and clone it next to this one. Where there is a `webapp/`, it is
 for manual viewing and editing (`python3 webapp/server.py --open`).
-The web app's shared files are identical in every base; to change them, or to update and check all the
-bases together, use the `update-knowledge-bases` skill (`.claude/skills/update-knowledge-bases/SKILL.md`).
 An AI system's general system-design side belongs to the SE KB. Link its topics as plain
 "See also (SE KB): <GitHub URL>" lines, never `[[links]]` (the build checks those against this
 repo only).

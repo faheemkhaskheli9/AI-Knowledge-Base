@@ -25,9 +25,9 @@ license. Names and prices change monthly; the decision procedure does not.
 
 ## Key concepts
 - Every major provider offers tiers: largest (slow, costly), balanced, fastest/
-  cheapest. List-price spread in 2026-10 is large: output per 1M tokens ranges
-  from about $0.5 (OpenAI efficient tier) through $10 (balanced tiers of
-  Anthropic/OpenAI) to $50 (top tiers), per each provider's pricing page;
+  cheapest. List-price spread in 2026-12 is large: output per 1M tokens ranges
+  from about $0.5 (efficient tiers of Anthropic/OpenAI) through $10 (balanced
+  tiers) to $40 (top tiers), per each provider's pricing page;
   DeepSeek Flash is about $0.6-1.2.
 - Closed API: best frontier quality, zero ops, data goes to a vendor.
 - Open weights: control, privacy, fine-tuning, fixed hardware cost; quality
@@ -80,7 +80,8 @@ are usually cheaper.
 - Total cost includes retries, thinking tokens, long prompts and output length.
 - Vendor lock-in: keep prompts and a provider-agnostic wrapper; many providers
   accept the OpenAI format.
-- Models retire (for example Haiku 4.5 not before 2026-10-15); plan migrations.
+- Models retire, often on about two months' notice (Claude Sonnet 4.5 was
+  deprecated 2026-09-30 and shut off 2026-11-30); plan migrations.
 - Jurisdiction and data-processing terms matter for API choice
   ([[ai-security-privacy-compliance]]).
 

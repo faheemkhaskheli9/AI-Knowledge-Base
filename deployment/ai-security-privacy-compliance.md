@@ -82,6 +82,7 @@ Engineering checklist:
 - [[prompt-injection]] - attack class for LLM apps.
 - [[ai-regulation-checklist]] - EU AI Act tiers and dates (as amended in 2026), ISO/IEC 42001, compliance checklist.
 - [[guardrails-and-safety]] - runtime controls.
+- [[pii-redaction-and-pseudonymization]] - detecting PII, typed placeholders and restoring values in the answer.
 - [[ai-watermarking-and-content-provenance]] - machine-readable marking of AI output (C2PA, watermarks) for transparency duties.
 - [[llm-observability]] - logging with retention.
 - [[api-sdk-setup]] - key handling.
@@ -91,6 +92,8 @@ Engineering checklist:
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/security/threat-modeling.md - threat-modelling the whole system.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/security/secrets-management.md - API keys and credentials.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/security/owasp-top-10.md - web-app risks around the model.
+- [[machine-unlearning]] - what can and cannot be done when a deletion request
+  reaches data already in model weights.
 
 ## References
 - EU AI Act timeline: https://artificialintelligenceact.eu/implementation-timeline/
