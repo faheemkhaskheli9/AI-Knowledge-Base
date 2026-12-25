@@ -16,6 +16,9 @@ sources:
   - https://agents.md/
   - https://github.com/openai/codex
   - https://docs.cursor.com/
+  - https://code.claude.com/docs/en/best-practices
+  - https://arxiv.org/abs/2502.13069
+  - https://arxiv.org/abs/2603.00187
 ---
 
 # Coding agents (Claude Code, Codex, Cursor)
@@ -30,6 +33,7 @@ Coding agents are LLM agents with file-edit, shell, search and git tools that wo
 - **Extensibility (Claude Code)**: slash commands, **skills**, **subagents** (isolated context, restricted tools), **hooks** (deterministic scripts at lifecycle events), **MCP servers** ([[model-context-protocol]]), plugins. Cursor and Codex support MCP too.
 - **Headless/CI use**: Claude Code and Codex have non-interactive modes; the Claude Agent SDK embeds the same harness in your code ([[agent-frameworks]]).
 - **Verification loop**: tests, type checks, linters, and a reviewable diff are what make autonomy safe.
+- **Clarifying questions** (checked 2026-12-25): agents rarely ask unless told to, and detect missing information poorly. In Ambig-SWE, letting agents ask improved results on underspecified tasks by up to 74% over not asking; specific, actionable questions drove the gain. ClarEval penalizes redundant questioning. So put an explicit "ask when unclear" rule in the instruction file, have the agent check the code first, and ask few precise questions with options. Prompting alone does not make detection reliable. Both studies are benchmarks, not real developer sessions.
 
 ## When to use / scenarios
 - Feature work, bug fixes, refactors, test writing, migrations, code review, codebase Q&A.
@@ -105,3 +109,6 @@ Add an MCP server to Claude Code: `claude mcp add docs -- python server.py` ([[m
 - AGENTS.md convention: https://agents.md/
 - Codex CLI: https://github.com/openai/codex
 - Cursor docs: https://docs.cursor.com/
+- Claude Code best practices ("Ask Claude to interview you instead"): https://code.claude.com/docs/en/best-practices
+- Ambig-SWE, interactive agents on underspecified tasks: https://arxiv.org/abs/2502.13069
+- ClarEval, clarification skill of coding agents: https://arxiv.org/abs/2603.00187
