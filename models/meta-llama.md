@@ -8,11 +8,13 @@ use_cases:
   - "check whether Llama's license allows our commercial product"
   - "run an open multimodal model behind our firewall for a hospital"
 status: draft
-last_verified: 2026-10-15
+last_verified: 2026-12-25
 sources:
   - https://huggingface.co/meta-llama
   - https://dev.meta.ai/llama/docs/model-cards-and-prompt-formats/
   - https://github.com/meta-llama/llama-models/blob/main/models/llama4/LICENSE
+  - https://ai.meta.com/blog/introducing-muse-spark-meta-model-api/
+  - https://huggingface.co/meta-models
 ---
 
 # Meta Llama models
@@ -21,13 +23,19 @@ sources:
 Llama is Meta's family of open-weight LLMs, distributed on Hugging Face under a
 custom "Llama Community License" (not an OSI open-source license). Llama 4 is
 the newest open generation visible on Meta's Hugging Face org: natively
-multimodal mixture-of-experts models. Web reports say Meta's newest frontier
-model (April 2026) is closed and API-only, so do not assume future Llama
-releases stay open.
+multimodal mixture-of-experts models. No new Llama generation has appeared since
+April 2025: Meta's newer work ships under the **Muse** name, partly as an API
+(Muse Spark) and partly as open weights on a separate Hugging Face org.
 
 ## Key concepts
 - Llama 4 Scout: 17B active parameters, 16 experts. Llama 4 Maverick: 17B
   active, 128 experts (source: Meta HF org page).
+- Muse (2026): Muse Spark is the closed API model (Muse Spark 1.1 launched at
+  $1.25 / $4.25 per 1M input / output tokens). The `meta-models` HF org has open
+  weights: `Muse-Glimmer-1.5-30B` (December 2026; Apache 2.0, dense 30B, image
+  and video input, 1M+ context, NVFP4 and INT4 variants for local use), the
+  earlier `Muse-Glimmer-30B`, and `Muse-Spark-Open-816B-A42B` (gated, own
+  licence). None of these uses the Llama licence.
 - Older generations remain popular and easy to run: Llama 3.1 (8B-405B), 3.2
   (1B/3B text, 11B/90B vision), 3.3 (70B text).
 - Companion safety models: Llama Guard, Prompt Guard.
@@ -86,6 +94,8 @@ For serving use vLLM ([[inference-servers-vllm]]) or Ollama ([[ollama]]).
 - [[mixture-of-experts]] - why active != total params.
 
 ## References
+- Muse Glimmer 1.5 card: https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B
+- Muse Spark API: https://ai.meta.com/blog/introducing-muse-spark-meta-model-api/
 - https://huggingface.co/meta-llama
 - https://dev.meta.ai/llama/docs/model-cards-and-prompt-formats/
 - https://github.com/meta-llama/llama-models/blob/main/models/llama4/LICENSE

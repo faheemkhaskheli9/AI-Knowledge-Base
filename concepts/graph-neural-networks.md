@@ -104,6 +104,8 @@ With only 20 labels and weak node features, the MLP (same network with the graph
 - [[advanced-rag]] - knowledge graphs combined with LLM retrieval.
 - [[anomaly-detection]] - fraud detection without labels.
 - [[gradient-boosting-tabular]] - the baseline with engineered graph features.
+- [[protein-structure-and-drug-discovery]] - structure and binding prediction, the
+  best-known application of these architectures.
 
 ## References
 - PyTorch Geometric documentation: https://pytorch-geometric.readthedocs.io/

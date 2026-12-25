@@ -206,6 +206,8 @@ print(f"{len(cases)} new eval cases from reviewed failures, by category: {dict(b
 - [[customer-support]] - a scenario where outcome feedback (resolution) is available.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/feature-flags.md - rolling out the variants feedback compares.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/observability-logs-metrics-traces.md - trace IDs and correlation across services.
+- [[scalable-oversight]] - making checking cheaper than doing, and measuring what
+  the automated filter misses.
 
 ## References
 - Langfuse, User Feedback (explicit vs implicit, trace ID to frontend, server-side feedback): https://github.com/langfuse/langfuse-docs/blob/main/content/docs/observability/features/user-feedback.mdx

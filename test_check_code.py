@@ -1,7 +1,12 @@
 """Regression tests for Python snippets in Markdown fences."""
+import importlib
+import sys
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from check_code import blocks
+from check_code import blocks, missing_modules
 
 
 class PythonFenceTests(unittest.TestCase):
@@ -31,6 +36,18 @@ class PythonFenceTests(unittest.TestCase):
 
     def test_fence_with_extra_info_is_ignored(self):
         self.assertEqual(blocks("```python fragment\nignored\n```\n"), [])
+
+
+class MissingModuleTests(unittest.TestCase):
+    def test_uninstalled_part_of_a_namespace_package_is_missing(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(sys, "path", [tmp, *sys.path]):
+            (Path(tmp) / "shared_ns" / "present").mkdir(parents=True)
+            (Path(tmp) / "shared_ns" / "present" / "__init__.py").touch()
+            importlib.invalidate_caches()
+            self.assertEqual(missing_modules("import json\nfrom shared_ns import present\nimport shared_ns.present.x"), [])
+            self.assertEqual(missing_modules("from shared_ns import absent"), ["shared_ns.absent"])
+            self.assertEqual(missing_modules("from shared_ns.absent import y\nimport nowhere_ns"),
+                             ["nowhere_ns", "shared_ns.absent"])
 
 
 if __name__ == "__main__":

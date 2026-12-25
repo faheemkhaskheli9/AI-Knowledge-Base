@@ -153,6 +153,12 @@ KB files to read in full next.
 | Speed up a slow pandas feature pipeline | Polars or DuckDB | [[polars-and-duckdb-for-ml]], [[feature-engineering]] |
 | Score events in real time with fresh features | Streaming pipeline plus an online feature store | [[streaming-ml-pipelines]], [[feature-stores]], [[anomaly-detection]] |
 | Serve the same features in training and in production | Feature store with point-in-time joins | [[feature-stores]], [[data-leakage-and-validation-splits]] |
+| Predict a protein structure, a protein-ligand complex or a binding affinity | Open co-folding model, confidence filtering, predicted affinity for triage and physics or assays for the shortlist | [[protein-structure-and-drug-discovery]], [[graph-neural-networks]], [[model-licenses]] |
+| Forecast weather, or feed wind, solar or precipitation into a model | Consume an operational AI forecast; score ensembles with CRPS and check spread against error | [[ai-weather-forecasting]], [[time-series-forecasting]], [[geospatial-ml]] |
+| Run molecular dynamics or screen materials at near-DFT accuracy | Foundation interatomic potential, zero-shot for screening and fine-tuned per material family, with force and invariance checks | [[machine-learning-interatomic-potentials]], [[graph-neural-networks]] |
+| Propose a causal graph when no expert DAG exists | Constraint- or score-based discovery as a hypothesis generator, equivalence classes shown as such, then expert review | [[causal-discovery]], [[causal-inference-and-uplift]], [[probabilistic-graphical-models]] |
+| Let an agent complete a purchase for a user | Signed, scoped, single-use mandate verified at capture, with spend limits, approval and a full audit trail | [[agentic-commerce-and-payments]], [[a2a-protocol]], [[prompt-injection]] |
+| Show an agent's progress, ask for approval mid-run, or render a widget instead of text | Typed event stream (AG-UI style), state diffs, interrupts, and components from a whitelisted registry | [[generative-ui-and-agent-frontends]], [[streaming-and-async-llm-apps]], [[long-running-agents]] |
 
 ### 2. Cross-cutting decisions
 - **Prompt vs RAG vs fine-tune.** Missing or changing facts, need citations ->
@@ -198,6 +204,10 @@ KB files to read in full next.
   [[jupyter-colab-and-kaggle]].
 - **Trust.** Hallucination risk -> [[hallucination-and-grounding]]; untrusted
   input -> [[prompt-injection]], [[guardrails-and-safety]].
+| Audit a model for unequal error rates between groups | Pick the metric that matches the harm, report several side by side with intervals, mitigate and re-measure | [[fairness-and-bias-in-ml]], [[model-evaluation-and-metrics]], [[imbalanced-data]] |
+| Document a model or dataset for auditors, customers or the next team | Card generated from run metadata, judgement sections written by hand, empty required sections failing CI | [[model-and-dataset-documentation]], [[model-registry-and-versioning]], [[ai-regulation-checklist]] |
+| Report or cut the energy, carbon and water cost of an AI feature | Estimate per request from tokens, measured throughput, device power, PUE and grid intensity, with the boundary stated | [[energy-and-carbon-footprint-of-ai]], [[cost-and-latency]] |
+| Serve on something other than Nvidia GPUs | Compare cost per million tokens at measured throughput, check the support matrix, re-run evals on the target | [[ai-accelerators-beyond-gpus]], [[gpu-cloud-options]], [[llm-load-testing-and-benchmarking]] |
 
 ### 3. By industry
 [[customer-support]], [[document-processing]], [[healthcare]], [[finance]],
@@ -231,6 +241,10 @@ By constraint: [[low-budget-ai]], [[startup-mvp-with-ai]].
 | Combine fine-tunes or spend more compute at inference | [[model-merging]], [[test-time-compute-scaling]], [[reasoning-models]] |
 | Newer LLM architectures and training objectives | [[multi-token-prediction]], [[diffusion-language-models]] |
 | Look inside a trained model's features | [[sparse-autoencoders-for-interpretability]], [[mechanistic-interpretability]] |
+| Learn a policy from logged decisions without exploring in production | Behaviour cloning baseline, then IQL or CQL, with logged propensities and off-policy evaluation before any rollout | [[offline-reinforcement-learning]], [[reinforcement-learning]], [[multi-armed-bandits]] |
+| Train several cooperating agents that each see only part of the world | Centralized training, decentralized execution: independent learners as the baseline, then QMIX or a centralized critic | [[multi-agent-reinforcement-learning]], [[reliable-reinforcement-learning-evaluation]] |
+| Remove a user's data, a revoked corpus or a leaked secret from a trained model | Retrain without it where affordable; otherwise targeted unlearning measured on forget quality, utility and relearning probes | [[machine-unlearning]], [[federated-learning-and-differential-privacy]], [[pii-redaction-and-pseudonymization]] |
+| Supervise output nobody on the team can fully check | Verifiable artefacts plus critique models, escalation thresholds and a sampled human audit | [[scalable-oversight]], [[llm-as-judge-and-eval-driven-development]], [[user-feedback-and-human-review]] |
 
 ## Setup & code
 Environment first: [[python-env-uv]], [[api-sdk-setup]], and for local

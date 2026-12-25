@@ -5,10 +5,10 @@ tags: [xai, grok, llm, api, openai-compatible, reasoning, long-context, grok-ima
 use_cases:
   - "call Grok from an app that already uses the OpenAI SDK"
   - "process a 500K-token codebase or contract bundle in one request"
-  - "add a cheaper coding model behind an internal developer agent"
+  - "add a second model vendor behind an internal developer agent"
   - "compare Grok against Claude and GPT on our own eval set before switching"
 status: draft
-last_verified: 2026-10-15
+last_verified: 2026-12-25
 sources:
   - https://docs.x.ai/developers/models
   - https://docs.x.ai/developers/pricing
@@ -26,7 +26,7 @@ sources:
 xAI serves closed-weight Grok models through an API at `api.x.ai` that is
 compatible with the OpenAI SDK (Responses and Chat Completions), plus a native
 gRPC SDK (`xai-sdk`). The lineup has reasoning text models with long context
-(500K to 1M tokens), a coding model, and separate image, video and voice APIs.
+(500K to 1M tokens), and separate image, video and voice APIs.
 
 ## Key concepts
 - Naming: the bare name (`grok-4.7`) points to the latest stable version,
@@ -45,7 +45,7 @@ gRPC SDK (`xai-sdk`). The lineup has reasoning text models with long context
 - Also on Google Cloud Vertex AI with a publisher prefix (`xai/grok-4.7`); see
   [[managed-cloud-ai-platforms]].
 
-Current IDs as of 2026-10-15 (sources: docs.x.ai models, pricing and per-model
+Current IDs as of 2026-12-25 (sources: docs.x.ai models, pricing and per-model
 pages; I could only read them through search snippets, so re-check before
 committing to a price):
 
@@ -55,7 +55,9 @@ committing to a price):
 | Previous flagship | `grok-4.6` | 500K | 2.00 / 0.50 / 6.00 |
 | Older | `grok-4.5` | 500K | 2.00 / 0.30 / 6.00 |
 | Cheaper, longest context | `grok-4.3` | 1M | 1.25 / 0.20 / 2.50 |
-| Coding | `grok-build-0.1` | 256K | 1.00 / 0.20 / 2.00 |
+
+The coding model `grok-build-0.1` reached end of life on 2026-11-19 (release
+notes); use a general model from the table for coding.
 
 `grok-4.20` variants (reasoning, non-reasoning, multi-agent) are also on the
 pricing page. Image, video (Grok Imagine) and voice are billed per image, second,
@@ -69,8 +71,7 @@ say it is only offered in Cursor and Grok Build, not on the public API.
   and the model ID ([[llm-gateways-and-routing]]).
 - Very long inputs in one call (whole repos, deposition bundles) with grok-4.3's
   1M window, mindful of the 200K price step ([[long-context]]).
-- Internal coding agents on a cheaper coding model (`grok-build-0.1`);
-  benchmark against [[anthropic-claude]] and [[openai-gpt]] on your tasks.
+- Internal coding agents that want a second vendor; benchmark against [[anthropic-claude]] and [[openai-gpt]] on your tasks.
 - Not for: data that must stay on your hardware (closed weights; use
   [[meta-llama]], [[qwen]] or [[google-gemma]]), or workloads needing EU data
   residency (no EU regional endpoint was listed; check the regions page).
@@ -102,7 +103,6 @@ table above, long-context rates from the pricing page):
 RATES = {  # $/MTok: (input, output) below 200K prompt tokens, (input, output) at or above
     "grok-4.6": ((2.00, 6.00), (4.00, 12.00)),
     "grok-4.3": ((1.25, 2.50), (2.50, 5.00)),
-    "grok-build-0.1": ((1.00, 2.00), (2.00, 4.00)),
 }
 
 def cost(model, prompt_tokens, output_tokens):
@@ -116,7 +116,7 @@ for p in (150_000, 250_000):
 
 ## Choosing / trade-offs
 - grok-4.7 for hardest tasks; grok-4.3 when cost or a 1M window matters more
-  than top quality; grok-build-0.1 for code-heavy agent loops.
+  than top quality.
 - Lower `reasoning_effort` cuts latency and output-token spend; you cannot
   disable reasoning on the 4.5+ models, so a simple classifier may be cheaper
   on another vendor's non-reasoning tier.
