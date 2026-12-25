@@ -54,6 +54,27 @@ def imported(code):
     return mods
 
 
+def missing_modules(code):
+    """Imported modules that are not installed. A top-level name can be a namespace package shared by
+    several distributions (google.genai, google.colab), so the part below one is looked up as well."""
+    missing = set()
+    for name in imported(code) - {"__future__"}:
+        spec = importlib.util.find_spec(name)
+        if spec is None:
+            missing.add(name)
+        elif spec.origin is None and spec.submodule_search_locations is not None:
+            for n in ast.walk(ast.parse(code)):
+                if isinstance(n, ast.Import):
+                    names = [a.name for a in n.names]
+                elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+                    names = [f"{n.module}.{a.name}" for a in n.names]
+                else:
+                    continue
+                parts = [".".join(x.split(".")[:2]) for x in names if x.startswith(name + ".")]
+                missing.update(p for p in parts if importlib.util.find_spec(p) is None)
+    return sorted(missing)
+
+
 def blocks(text):
     """Extract complete Python fences and remove their Markdown indentation."""
     snippets = []
@@ -96,7 +117,7 @@ def check(path):
         return rel, "fail", "does not parse (SyntaxError)"
     if mods & NETWORK_MODULES or NEEDS_NETWORK.search(code):
         return rel, "skip", "needs network, credentials or a download"
-    missing = sorted(m for m in mods if m != "__future__" and importlib.util.find_spec(m) is None)
+    missing = missing_modules(code)
     if missing:
         return rel, "skip", "not installed: " + ", ".join(missing)
     with tempfile.TemporaryDirectory() as tmp:
