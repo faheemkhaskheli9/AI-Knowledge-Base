@@ -62,13 +62,16 @@ class ValidateTests(unittest.TestCase):
 
 
 class BuildTests(unittest.TestCase):
-    def build(self, files):
+    def build_all(self, files):
         with tempfile.TemporaryDirectory() as tmp, patch.object(build_index, "ROOT", Path(tmp)):
             for rel, text in files.items():
                 (Path(tmp) / rel).parent.mkdir(exist_ok=True)
                 (Path(tmp) / rel).write_text(text, encoding="utf-8")
-            _, bad, broken, *_ = build_index.build(today=TODAY)
-            return bad, broken
+            return build_index.build(today=TODAY)
+
+    def build(self, files):
+        _, bad, broken, *_ = self.build_all(files)
+        return bad, broken
 
     def test_ambiguous_names(self):
         for other in ("concepts/example.md", "concepts/Example.md"):
@@ -84,6 +87,16 @@ class BuildTests(unittest.TestCase):
         source = topic("# New\n[[example#not-a-heading]] [[gone#x]]\n")
         _, broken = self.build({"models/example.md": target, "models/new.md": source})
         self.assertEqual(sorted(broken), ["models/new.md -> [[example#not-a-heading]]", "models/new.md -> [[gone]]"])
+
+    def test_pipe_in_frontmatter_is_escaped_in_the_index(self):
+        row = self.build_all({"models/a.md": topic(title="title: A | B")})[0][0]
+        self.assertIn("[A \\| B](models/a.md)", row)
+
+    def test_expiring_facts_in_topics_and_entry_points(self):
+        soon, later = "<!-- valid-until: 2026-10-20 -->", "<!-- valid-until: 2027-10-20 -->"
+        expiring = self.build_all({"models/a.md": topic(body=f"# A\n{later}\n"),
+                                   "glossary.md": f"# Glossary\n- x {soon}\n- y {later}\n"})[-1]
+        self.assertEqual(expiring, ["glossary.md:2 (2026-10-20)"])
 
     def test_main_fails_on_invalid_topic(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(build_index, "ROOT", Path(tmp)):

@@ -144,14 +144,28 @@ def set_status(path, status):
     return new != text
 
 
+def locate(name):
+    """A file argument, relative to the current folder or to the repo root; None if it is not a file in the repo."""
+    for base in (Path.cwd(), ROOT):
+        path = (base / name).resolve()
+        if path.is_file() and path.is_relative_to(ROOT):
+            return path
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("files", nargs="*")
     ap.add_argument("--promote", action="store_true")
     ap.add_argument("--jobs", type=int, default=4)
     a = ap.parse_args()
+    if a.jobs < 1:
+        ap.error("--jobs must be at least 1")
     if a.files:
-        paths = [ROOT / f for f in a.files]
+        paths = [locate(f) for f in a.files]
+        missing = [f for f, p in zip(a.files, paths) if p is None]
+        if missing:
+            ap.error(f"no such file in this repo: {', '.join(missing)}")
     else:
         paths = [p for p in sorted(ROOT.rglob("*.md")) if p.name not in SKIP and not p.relative_to(ROOT).as_posix().startswith(".")]
     with ThreadPoolExecutor(a.jobs) as ex:

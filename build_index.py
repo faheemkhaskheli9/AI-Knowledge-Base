@@ -177,6 +177,25 @@ def stale(meta, rel, today, text="", stale_days=STALE_DAYS):
         return True
 
 
+def cell(text):
+    """Text for a Markdown table cell: an unescaped | would start a new column."""
+    return text.replace("|", "\\|")
+
+
+def expiring_facts(name, text, today):
+    """valid-until markers in text that lapse within EXPIRY_DAYS or already have, as 'file:line (date)'."""
+    found = []
+    for n, line in enumerate(text.splitlines(), 1):
+        for until in VALID_UNTIL.findall(line):
+            try:
+                lapses = date.fromisoformat(until) <= today + timedelta(days=EXPIRY_DAYS)
+            except ValueError:
+                lapses = True  # a malformed date is reported, not trusted
+            if lapses:
+                found.append(f"{name}:{n} ({until})")
+    return found
+
+
 def build(today=None, stale_days=STALE_DAYS):
     today = today or date.today()
     rows, bad, out_links, old, groups, expiring, llms = [], [], {}, [], {}, [], {}
@@ -195,18 +214,11 @@ def build(today=None, stale_days=STALE_DAYS):
             continue
         if stale(meta, rel, today, text, stale_days):
             old.append(f"{rel} ({meta.get('last_verified', 'no date')})")
-        for n, line in enumerate(text.splitlines(), 1):
-            for until in VALID_UNTIL.findall(line):
-                try:
-                    lapses = date.fromisoformat(until) <= today + timedelta(days=EXPIRY_DAYS)
-                except ValueError:
-                    lapses = True  # a malformed date is reported, not trusted
-                if lapses:
-                    expiring.append(f"{rel}:{n} ({until})")
+        expiring += expiring_facts(rel, text, today)
         uses = meta.get("use_cases", [])
         row = (
-            f"| [{meta['title']}]({rel}) | {', '.join(meta.get('tags', []))} "
-            f"| {'; '.join(uses[:3])} | {meta.get('status', '?')} | {meta.get('last_verified', '?')} |"
+            f"| [{cell(meta['title'])}]({rel}) | {cell(', '.join(meta.get('tags', [])))} "
+            f"| {cell('; '.join(uses[:3]))} | {meta.get('status', '?')} | {meta.get('last_verified', '?')} |"
         )
         rows.append(row)
         cat = meta.get("category", rel.split("/")[0])
@@ -234,6 +246,9 @@ def build(today=None, stale_days=STALE_DAYS):
     broken += [f"{rel} -> [[{topic}#{anchor}]]" for rel, topic, anchor in deep_links
                if topic in headings and anchor not in headings[topic]]
     broken += entry_point_broken(out_links)
+    for name in ENTRY_POINTS:
+        if (ROOT / name).exists():
+            expiring += expiring_facts(name, (ROOT / name).read_text(encoding="utf-8"), today)
     bad += name_clashes(names)
     linked = {l for stem, (_, ls) in out_links.items() for l in ls if l != stem}
     orphans = sorted(rel for stem, (rel, _) in out_links.items() if stem not in linked)

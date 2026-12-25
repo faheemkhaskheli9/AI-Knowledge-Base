@@ -1,11 +1,15 @@
 """Regression tests for Python snippets in Markdown fences."""
+import contextlib
 import importlib
+import io
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import check_code
 from check_code import blocks, missing_modules
 
 
@@ -48,6 +52,26 @@ class MissingModuleTests(unittest.TestCase):
             self.assertEqual(missing_modules("from shared_ns import absent"), ["shared_ns.absent"])
             self.assertEqual(missing_modules("from shared_ns.absent import y\nimport nowhere_ns"),
                              ["nowhere_ns", "shared_ns.absent"])
+
+
+class ArgumentTests(unittest.TestCase):
+    def test_files_resolve_from_the_current_folder_or_the_repo_root(self):
+        target = check_code.ROOT / "glossary.md"
+        old = os.getcwd()
+        try:
+            os.chdir(check_code.ROOT / "concepts")
+            self.assertEqual(check_code.locate("../glossary.md"), target)
+            self.assertEqual(check_code.locate("glossary.md"), target)
+            self.assertIsNone(check_code.locate(os.devnull))
+        finally:
+            os.chdir(old)
+
+    def test_missing_file_and_bad_jobs_are_rejected(self):
+        for args in (["no-such-topic.md"], ["--jobs", "0"]):
+            with patch.object(sys, "argv", ["check_code.py", *args]), \
+                    contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                check_code.main()
+            self.assertEqual(error.exception.code, 2)
 
 
 if __name__ == "__main__":

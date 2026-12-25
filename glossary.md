@@ -57,6 +57,7 @@ Format: `- **Term** - definition. [[topic]]`, alphabetical under letter headings
 - **Batch normalization** - normalizes each feature over the mini-batch, then rescales with learned parameters; behaves differently at train and inference time. [[normalization-layers]]
 - **Batch size** - the number of examples per gradient step; it sets gradient noise and interacts with the learning rate. [[batch-size-and-gradient-noise]]
 - **Baum-Welch** - the EM algorithm for fitting HMM parameters from unlabeled sequences, using forward-backward probabilities. [[hmm-from-scratch]]
+- **Bayesian linear regression** - linear regression with a Gaussian prior on the weights; the posterior is Gaussian in closed form, so every prediction has a variance, and the evidence can set the prior and noise precisions. [[bayesian-linear-regression-from-scratch]]
 - **Bayesian network** - a directed acyclic graph of random variables whose edges encode conditional dependencies. [[probabilistic-graphical-models]]
 - **Beam search** - decoding that keeps the k most probable partial sequences at each step instead of only the single best one. [[decoding-strategies-from-scratch-numpy]]
 - **Benchmark** - a fixed test set and metric used to compare models; scores depend on prompting, contamination and setup. [[reading-ai-benchmarks]]
@@ -213,6 +214,7 @@ Format: `- **Term** - definition. [[topic]]`, alphabetical under letter headings
 - **Gaussian mixture model** - a density model that represents data as a weighted sum of Gaussians, fitted with EM; gives soft cluster assignments. [[gaussian-mixture-models-and-em]]
 - **Gaussian process** - a distribution over functions defined by a kernel; gives regression predictions with uncertainty. [[bayesian-and-gaussian-processes]]
 - **Gaussian splatting** - representing a 3D scene as many coloured 3D Gaussians that can be rendered in real time from new viewpoints. [[gaussian-splatting-and-nerf]]
+- **GCN (graph convolutional network)** - a GNN layer that averages each node's features with its neighbours' through a degree-normalised adjacency matrix, then applies a shared linear map and a nonlinearity. [[gcn-from-scratch-numpy]]
 - **Gemini** - Google's family of multimodal LLMs, offered through the Gemini API and Vertex AI. [[google-gemini]]
 - **Gemma** - Google's family of open-weight models, related to Gemini research. [[google-gemma]]
 - **Generalization** - how well a model performs on data it was not trained on. [[generalization-in-deep-learning]]
@@ -279,6 +281,7 @@ Format: `- **Term** - definition. [[topic]]`, alphabetical under letter headings
 - **Inter-token latency (ITL)** - the gap between consecutive streamed output tokens of one request; spikes show other requests' prefills interrupting decode. [[llm-load-testing-and-benchmarking]]
 - **IoU (intersection over union)** - overlap between a predicted and a true box or mask, divided by their union. [[nms-iou-and-map-from-scratch]]
 - **Isolation forest** - anomaly detection by random splits: anomalies are isolated in fewer splits than normal points. [[isolation-forest-from-scratch]]
+- **Isotonic regression (calibration)** - calibrating classifier scores with a non-parametric, monotone step function fitted by pool-adjacent-violators; more flexible than Platt scaling but needs more held-out data. [[platt-and-isotonic-calibration-from-scratch]]
 
 ## J
 
@@ -354,6 +357,7 @@ Format: `- **Term** - definition. [[topic]]`, alphabetical under letter headings
 - **MCMC** - Markov chain Monte Carlo: sampling from a distribution by running a Markov chain whose stationary distribution is that target. [[metropolis-hastings-mcmc-from-scratch]]
 - **MCP (Model Context Protocol)** - an open protocol through which apps expose tools, resources and prompts to LLM clients via servers. [[model-context-protocol]]
 - **MCTS (Monte Carlo tree search)** - planning by repeatedly selecting, expanding, simulating and backing up results in a search tree. [[mcts-from-scratch]]
+- **Mean shift** - clustering that moves every point uphill on a kernel density estimate to a mode; the bandwidth, not a cluster count, sets how many clusters appear. [[mean-shift-clustering-from-scratch]]
 - **Mechanistic interpretability** - reverse-engineering the internal circuits and features a network uses to compute its outputs. [[mechanistic-interpretability]]
 - **Medical imaging AI** - classification and segmentation of X-ray, CT and MRI scans, under clinical validation requirements. [[medical-imaging]]
 - **Mel spectrogram** - a time-frequency representation of audio on the perceptual mel scale; the usual input for speech models. [[mel-spectrogram-and-mfcc-from-scratch]]
@@ -479,6 +483,7 @@ Format: `- **Term** - definition. [[topic]]`, alphabetical under letter headings
 - **Receptive field** - the region of the input that can influence one unit's output in a convolutional network. [[convolution-arithmetic-and-receptive-field]]
 - **Reciprocal rank fusion (RRF)** - combining ranked lists by summing 1/(k + rank) per item; needs no score calibration. [[reciprocal-rank-fusion-from-scratch]]
 - **Recommender system** - a system that predicts which items a user will want, from interactions, content or both. [[recommender-systems]]
+- **Recursive text splitter** - a chunker that splits on the coarsest boundary present (paragraph, line, sentence, word), recurses only into pieces still too long, then packs pieces up to a size limit. [[recursive-text-splitter-from-scratch]]
 - **Red-teaming** - deliberately attacking a model or LLM app with adversarial prompts to find failures before users do. [[red-teaming-llm-apps]]
 - **Regularization** - techniques that reduce overfitting by constraining a model: weight decay, dropout, early stopping, augmentation. [[regularization-in-deep-learning]]
 - **Reinforcement learning** - learning a policy from rewards received by acting in an environment. [[reinforcement-learning]]
