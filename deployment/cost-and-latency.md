@@ -91,6 +91,8 @@ Levers, roughly in order of effort:
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/system-design/caching-strategies.md - response and semantic caching patterns.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/system-design/back-of-envelope-estimation.md - estimating load, tokens and cost up front.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/reliability/capacity-planning-and-autoscaling.md - capacity for self-hosted serving.
+- [[energy-and-carbon-footprint-of-ai]] - the same efficiency levers, measured in
+  energy, carbon and water.
 
 ## References
 - Check your provider's pricing and model pages (volatile).

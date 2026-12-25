@@ -148,6 +148,8 @@ neural operators at scale), `neuraloperator` (FNO).
 - [[black-box-and-evolutionary-optimization]] - optimizing designs with a surrogate.
 - [[bayesian-and-gaussian-processes]] - GP surrogates with uncertainty.
 - [[manufacturing-iot]] - sensor and process scenarios.
+- [[machine-learning-interatomic-potentials]] - the data-driven route to learned
+  physics, fitted to quantum-chemistry references instead of the equations.
 
 ## References
 - Raissi, Perdikaris, Karniadakis, Physics-informed neural networks (J. Comput. Phys. 2019): https://www.sciencedirect.com/science/article/pii/S0021999118307125

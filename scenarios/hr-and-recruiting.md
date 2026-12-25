@@ -185,6 +185,8 @@ stage (parse, match, screen, interview), not only the final offer.
 - [[model-interpretability]] - explaining scores to recruiters and auditors.
 - [[llm-observability]] - audit trails of what the model showed.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/security/privacy-and-pii-handling.md
+- [[fairness-and-bias-in-ml]] - measuring and mitigating group disparities in a
+  screening model.
 
 ## References
 - Regulation (EU) 2024/1689 (AI Act), Article 5 and Annex III point 4: https://eur-lex.europa.eu/eli/reg/2024/1689/oj

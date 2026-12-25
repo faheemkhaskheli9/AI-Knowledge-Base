@@ -102,6 +102,8 @@ The Claude Agent SDK supports subagents and Claude Code supports subagent defini
 - [[context-engineering]] - sub-agent isolation to keep the lead agent's context small.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/system-design/message-queues-and-streams.md - queues between long-running agents.
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/distributed-systems/distributed-transactions-and-sagas.md - compensating multi-step work that fails halfway.
+- [[multi-agent-reinforcement-learning]] - the learned counterpart, where
+  coordination is trained rather than prompted.
 
 ## References
 - Anthropic, How we built our multi-agent research system: https://www.anthropic.com/engineering/multi-agent-research-system

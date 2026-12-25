@@ -99,6 +99,8 @@ scikit-learn also ships `TunedThresholdClassifierCV` to tune the threshold insid
 - [[gradient-boosting-tabular]] - early stopping uses a validation set too.
 - [[experiment-tracking]] - log every metric and split for comparison.
 - [[llm-evaluation]] - evaluation for LLM applications.
+- [[fairness-and-bias-in-ml]] - slice-level evaluation across groups, and the
+  metrics that cannot all hold at once.
 
 ## References
 - Metrics and scoring: https://scikit-learn.org/stable/modules/model_evaluation.html

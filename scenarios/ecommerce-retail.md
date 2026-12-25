@@ -110,6 +110,8 @@ def similar(item_vecs, i, k=10):
 - [[mlops-lifecycle]] - retraining and monitoring recommenders.
 - [[cost-and-latency]] - serving embeddings at scale.
 - [[logistics-and-supply-chain]] - demand forecasting, routing and shipment documents.
+- [[agentic-commerce-and-payments]] - letting an agent complete the purchase, with
+  signed mandates and an audit trail.
 
 ## References
 - scikit-learn docs: https://scikit-learn.org/stable/
