@@ -7,11 +7,12 @@ Use this file as the **public entry point** for choosing among the owner's topic
 | Task | Knowledge base | Start with |
 |---|---|---|
 | AI/ML, deep learning, LLMs, RAG, agents, MCP, computer vision, speech, model selection, evaluation, AI deployment | [AI Knowledge Base](https://github.com/faheemkhaskheli9/AI-Knowledge-Base) | [AGENTS.md](AGENTS.md), [INDEX.md](INDEX.md); optionally [llms.txt](llms.txt) or [scenarios/](scenarios/) |
-| Software engineering, Python and API design, architecture, system design, scaling, databases, testing, reliability, DevOps | [Software Engineering Knowledge Base](https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase) | [AGENTS.md](https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/AGENTS.md), [INDEX.md](https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/INDEX.md), then matching topics |
-| Cybersecurity, secure coding, threat modeling, OWASP, secrets, IAM, cloud/container security, SOC, incident response, AI/LLM security | [Cyber Security Knowledge Base](https://github.com/faheemkhaskheli9/Cyber-Security-Knowledge-Base) | [README.md](https://github.com/faheemkhaskheli9/Cyber-Security-Knowledge-Base/blob/main/README.md) (topic index), matching `kb/` files; `CLAUDE.md` is Claude-specific |
+| Software engineering, Python and API design, architecture, system design, scaling, databases, testing, reliability, DevOps | [Software Engineering Knowledge Base](https://github.com/faheemkhaskheli9/Computer-Science-Knowledge-Base/tree/main/software-engineering) | [AGENTS.md](https://github.com/faheemkhaskheli9/Computer-Science-Knowledge-Base/blob/main/software-engineering/AGENTS.md), [INDEX.md](https://github.com/faheemkhaskheli9/Computer-Science-Knowledge-Base/blob/main/software-engineering/INDEX.md), then matching topics |
+| Cybersecurity, secure coding, threat modeling, OWASP, secrets, IAM, cloud/container security, SOC, incident response, AI/LLM security | [Cyber Security Knowledge Base](https://github.com/faheemkhaskheli9/Computer-Science-Knowledge-Base/tree/main/cybersecurity) | [README.md](https://github.com/faheemkhaskheli9/Computer-Science-Knowledge-Base/blob/main/cybersecurity/README.md) (topic index), matching `kb/` files; `CLAUDE.md` is Claude-specific |
 | Medicine, symptoms, drug safety, clinical evidence, healthcare AI | [Medical Knowledge Base](https://github.com/faheemkhaskheli9/Medical-Knowledge-Base) | [AGENTS.md](https://github.com/faheemkhaskheli9/Medical-Knowledge-Base/blob/HEAD/AGENTS.md), [KB-INDEX.md](https://github.com/faheemkhaskheli9/Medical-Knowledge-Base/blob/HEAD/KB-INDEX.md), matching clinical reference files |
 | Game design: core loops, difficulty, balance, progression, economies, game feel, level design, narrative, playtesting | [Game Design Knowledge Base](https://github.com/faheemkhaskheli9/Game-Design-KnowledgeBase) | [AGENTS.md](https://github.com/faheemkhaskheli9/Game-Design-KnowledgeBase/blob/HEAD/AGENTS.md), [INDEX.md](https://github.com/faheemkhaskheli9/Game-Design-KnowledgeBase/blob/HEAD/INDEX.md), then matching topics |
-| Chemistry, molecular structure, stoichiometry, chemical properties, analytical measurement, computational chemistry, materials, research safety | [Chemistry Knowledge Base](https://github.com/faheemkhaskheli9/Chemistry-Knowledge-Base) | [AGENTS.md](https://github.com/faheemkhaskheli9/Chemistry-Knowledge-Base/blob/main/AGENTS.md), [INDEX.md](https://github.com/faheemkhaskheli9/Chemistry-Knowledge-Base/blob/main/INDEX.md), then matching topics |
+| Chemistry, molecular structure, stoichiometry, chemical properties, analytical measurement, computational chemistry, materials, research safety | [Chemistry Knowledge Base](https://github.com/faheemkhaskheli9/Physical-Sciences-Knowledge-Base/tree/main/chemistry) | [AGENTS.md](https://github.com/faheemkhaskheli9/Physical-Sciences-Knowledge-Base/blob/main/chemistry/AGENTS.md), [INDEX.md](https://github.com/faheemkhaskheli9/Physical-Sciences-Knowledge-Base/blob/main/chemistry/INDEX.md), then matching topics |
+| Engineering (robotics, electrical, mechanical and related disciplines; planned domains) | [Engineering Knowledge Base](https://github.com/faheemkhaskheli9/Engineering-Knowledge-Base) | [Domain catalog](https://github.com/faheemkhaskheli9/Engineering-Knowledge-Base/blob/main/README.md); placeholders are not evidence |
 | User-specific work, project decisions, CV, career and preferences **only when relevant and authorized** | [Personal Knowledge Base](https://github.com/faheemkhaskheli9/Personal-Knowledge-Base) (**private**) | `CONTEXT.md`, `INDEX.md`, then the minimum required files; only if access is granted |
 
 The Personal KB is private. Its contents must not be reproduced, copied into public repos, or used to infer sensitive personal details unless the user's request requires them. If access is unavailable, skip it rather than guessing.
@@ -32,11 +33,12 @@ When answering tasks relevant to my reference knowledge bases, begin with
 https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/CHATGPT-KB-ROUTER.md
 and consult only the matching repositories:
 - AI: https://github.com/faheemkhaskheli9/AI-Knowledge-Base
-- Engineering: https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase
-- Security: https://github.com/faheemkhaskheli9/Cyber-Security-Knowledge-Base
+- Software engineering: https://github.com/faheemkhaskheli9/Computer-Science-Knowledge-Base/tree/main/software-engineering
+- Engineering (planned domains): https://github.com/faheemkhaskheli9/Engineering-Knowledge-Base
+- Security: https://github.com/faheemkhaskheli9/Computer-Science-Knowledge-Base/tree/main/cybersecurity
 - Medical: https://github.com/faheemkhaskheli9/Medical-Knowledge-Base
 - Game design: https://github.com/faheemkhaskheli9/Game-Design-KnowledgeBase
-- Chemistry: https://github.com/faheemkhaskheli9/Chemistry-Knowledge-Base
+- Chemistry: https://github.com/faheemkhaskheli9/Physical-Sciences-Knowledge-Base/tree/main/chemistry
 - Personal context (private, only when relevant and accessible):
   https://github.com/faheemkhaskheli9/Personal-Knowledge-Base
 
