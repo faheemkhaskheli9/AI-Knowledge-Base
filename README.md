@@ -111,3 +111,5 @@ pip install -r requirements.txt
 python manage.py runserver      # http://127.0.0.1:8000 ; or: runserver 127.0.0.1:8001
 python manage.py test webapp
 ```
+
+Browse the [public knowledge base directory](https://github.com/faheemkhaskheli9/KnowledgeBase) for other disciplines.
