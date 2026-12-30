@@ -115,7 +115,7 @@ symptom, steps to reproduce, the cause with `file:line` when known, and a sugges
 
 ## Cross-repository ChatGPT routing
 
-For ChatGPT (as well as other assistants), the [shared KB router](CHATGPT-KB-ROUTER.md) lists the AI, software engineering, cybersecurity, medical, game design and private personal repositories, retrieval entry points and access limits. Only load the relevant full topics in the current session; this file does not create automatic synchronization.
+For ChatGPT (as well as other assistants), the [shared KB router](CHATGPT-KB-ROUTER.md) lists the AI, software engineering, cybersecurity, medical, game design, chemistry and private personal repositories, retrieval entry points and access limits. Only load the relevant full topics in the current session; this file does not create automatic synchronization.
 
 ## Sibling knowledge bases
 | Repo | Holds | `webapp/` |
@@ -126,6 +126,7 @@ For ChatGPT (as well as other assistants), the [shared KB router](CHATGPT-KB-ROU
 | `faheemkhaskheli9/Cyber-Security-Knowledge-Base` | security topics | yes |
 | `faheemkhaskheli9/Medical-Knowledge-Base` | clinical reference, medication safety and healthcare AI | no |
 | `faheemkhaskheli9/Game-Design-KnowledgeBase` | game design: loops, balance, progression, game feel, levels, narrative, playtesting; has `search.py` | no |
+| `faheemkhaskheli9/Chemistry-Knowledge-Base` | chemistry, molecular data, measurement, computational modeling and research safety; has `kb.py` | no |
 
 If a task could use another one and it is not in the session, attach it with `add_repo` (read access
 is enough unless you need to push) and clone it next to this one. Where there is a `webapp/`, it is
@@ -133,3 +134,7 @@ for manual viewing and editing (`python3 webapp/server.py --open`).
 An AI system's general system-design side belongs to the SE KB. Link its topics as plain
 "See also (SE KB): <GitHub URL>" lines, never `[[links]]` (the build checks those against this
 repo only).
+
+## Chemistry and scientific data
+
+For chemical ML or autonomous scientific discovery, use the Chemistry KB for molecular identity, units, measurement conditions, and domain limitations. Distinguish predictions from measured properties, prevent scaffold/time/source leakage in evaluation, preserve provenance, and require qualified human review before any real-world experiment.

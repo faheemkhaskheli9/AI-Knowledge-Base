@@ -11,13 +11,14 @@ Use this file as the **public entry point** for choosing among the owner's topic
 | Cybersecurity, secure coding, threat modeling, OWASP, secrets, IAM, cloud/container security, SOC, incident response, AI/LLM security | [Cyber Security Knowledge Base](https://github.com/faheemkhaskheli9/Cyber-Security-Knowledge-Base) | [README.md](https://github.com/faheemkhaskheli9/Cyber-Security-Knowledge-Base/blob/main/README.md) (topic index), matching `kb/` files; `CLAUDE.md` is Claude-specific |
 | Medicine, symptoms, drug safety, clinical evidence, healthcare AI | [Medical Knowledge Base](https://github.com/faheemkhaskheli9/Medical-Knowledge-Base) | [AGENTS.md](https://github.com/faheemkhaskheli9/Medical-Knowledge-Base/blob/HEAD/AGENTS.md), [KB-INDEX.md](https://github.com/faheemkhaskheli9/Medical-Knowledge-Base/blob/HEAD/KB-INDEX.md), matching clinical reference files |
 | Game design: core loops, difficulty, balance, progression, economies, game feel, level design, narrative, playtesting | [Game Design Knowledge Base](https://github.com/faheemkhaskheli9/Game-Design-KnowledgeBase) | [AGENTS.md](https://github.com/faheemkhaskheli9/Game-Design-KnowledgeBase/blob/HEAD/AGENTS.md), [INDEX.md](https://github.com/faheemkhaskheli9/Game-Design-KnowledgeBase/blob/HEAD/INDEX.md), then matching topics |
+| Chemistry, molecular structure, stoichiometry, chemical properties, analytical measurement, computational chemistry, materials, research safety | [Chemistry Knowledge Base](https://github.com/faheemkhaskheli9/Chemistry-Knowledge-Base) | [AGENTS.md](https://github.com/faheemkhaskheli9/Chemistry-Knowledge-Base/blob/main/AGENTS.md), [INDEX.md](https://github.com/faheemkhaskheli9/Chemistry-Knowledge-Base/blob/main/INDEX.md), then matching topics |
 | User-specific work, project decisions, CV, career and preferences **only when relevant and authorized** | [Personal Knowledge Base](https://github.com/faheemkhaskheli9/Personal-Knowledge-Base) (**private**) | `CONTEXT.md`, `INDEX.md`, then the minimum required files; only if access is granted |
 
 The Personal KB is private. Its contents must not be reproduced, copied into public repos, or used to infer sensitive personal details unless the user's request requires them. If access is unavailable, skip it rather than guessing.
 
 ## Retrieval protocol
 
-1. Classify the task and choose the smallest applicable set of KBs. Do **not** fetch all repositories by default. For mixed tasks, combine sources: for example, secure LLM deployments need AI + software engineering + cybersecurity; clinical AI adds the medical KB.
+1. Classify the task and choose the smallest applicable set of KBs. Do **not** fetch all repositories by default. For mixed tasks, combine sources: for example, secure LLM deployments need AI + software engineering + cybersecurity; clinical AI adds the medical KB; chemical ML and scientific discovery add Chemistry for molecular identity, data conditions, measurement provenance and safety. Chemical evidence does not replace current clinical guidance or institutional laboratory authorization.
 2. **In the current session**, fetch each applicable KB's instructions/index and the actual matched reference pages using the connected GitHub integration, or a public GitHub file URL if permitted. An index or memory alone is not the underlying evidence.
 3. Follow the retrieved repo's rules, scope, links and source provenance. Prefer primary official sources for facts that change (model versions, licensing, vulnerabilities, APIs, regulatory rules, medication guidance, safety requirements). Check the item's date and reverify material stale facts.
 4. Cite/link the actual files consulted; distinguish owner's notes and drafts from current verified evidence. If the KB is missing, unavailable, stale or conflicts with current primary sources, say so and use trustworthy alternatives. **Never claim you accessed a repo that you did not retrieve.**
@@ -35,6 +36,7 @@ and consult only the matching repositories:
 - Security: https://github.com/faheemkhaskheli9/Cyber-Security-Knowledge-Base
 - Medical: https://github.com/faheemkhaskheli9/Medical-Knowledge-Base
 - Game design: https://github.com/faheemkhaskheli9/Game-Design-KnowledgeBase
+- Chemistry: https://github.com/faheemkhaskheli9/Chemistry-Knowledge-Base
 - Personal context (private, only when relevant and accessible):
   https://github.com/faheemkhaskheli9/Personal-Knowledge-Base
 
