@@ -408,5 +408,17 @@
   {
     "q": "centre a div with CSS flexbox",
     "expect": []
+  },
+  {
+    "q": "agent memory lifecycle exact token budget contradiction suppression tenant isolation",
+    "expect": [
+      "agent-memory-lifecycle"
+    ]
+  },
+  {
+    "q": "agent evaluation repeated trials pass^k tau2 bench dual control",
+    "expect": [
+      "agent-evaluation"
+    ]
   }
 ]

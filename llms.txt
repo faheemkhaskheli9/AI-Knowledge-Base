@@ -209,9 +209,9 @@ Read the full topic before using its guidance; check last_verified and the offic
 
 - [A2A (Agent2Agent) protocol](llm-apps/a2a-protocol.md): let our support agent hand a task to a partner company's billing agent built on a different framework (status: stable; verified: 2026-10-15)
 - [Advanced RAG (hybrid search, reranking, query rewriting, GraphRAG, contextual retrieval)](llm-apps/advanced-rag.md): improve a RAG chatbot that misses exact product codes and error messages (status: draft; verified: 2026-10-03)
-- [Agent evaluation (task success, trajectories, SWE-bench, tau-bench)](llm-apps/agent-evaluation.md): measure whether our coding agent actually fixes issues, not just sounds right (status: stable; verified: 2026-10-11)
+- [Agent evaluation (task success, trajectories, SWE-bench, tau-bench)](llm-apps/agent-evaluation.md): measure whether our coding agent actually fixes issues, not just sounds right (status: stable; verified: 2026-12-31)
 - [Agent frameworks (LangGraph, LlamaIndex, Claude Agent SDK, OpenAI Agents SDK, plain loop)](llm-apps/agent-frameworks.md): choose a framework for a production support agent with human approvals (status: draft; verified: 2026-10-03)
-- [Agent memory lifecycle (importance, decay, context budget, retention, audit)](llm-apps/agent-memory-lifecycle.md): rank stored memories so stale or superseded facts stop surfacing (status: draft; verified: 2026-11-07)
+- [Agent memory lifecycle (importance, decay, context budget, retention, audit)](llm-apps/agent-memory-lifecycle.md): rank stored memories so stale or superseded facts stop surfacing (status: draft; verified: 2026-12-31)
 - [Agent memory (working, episodic, semantic)](llm-apps/agent-memory.md): give a personal assistant memory of user preferences across sessions (status: draft; verified: 2026-10-03)
 - [Agent skills (SKILL.md) and progressive disclosure](llm-apps/agent-skills.md): package our team's code-review or release procedure so a coding agent follows it on demand (status: stable; verified: 2026-10-15)
 - [Agentic commerce and agent payments](llm-apps/agentic-commerce-and-payments.md): let an agent buy something on a user's behalf without handing it a card number (status: draft; verified: 2026-12-25)
@@ -496,7 +496,7 @@ Read the full topic before using its guidance; check last_verified and the offic
 - [Semantic caching for LLM responses](deployment/semantic-caching.md): cut LLM cost for a support bot that gets the same questions phrased many ways (status: stable; verified: 2026-10-15)
 - [Serving LLM apps with FastAPI](deployment/serving-with-fastapi.md): wrap an LLM or RAG pipeline in an HTTP API with token streaming (status: draft; verified: 2026-10-03)
 - [SGLang and TensorRT-LLM (vs vLLM)](deployment/sglang-and-tensorrt-llm.md): choose between vLLM, SGLang and TensorRT-LLM for serving an open-weight LLM (status: stable; verified: 2026-10-15)
-- [Speculative decoding in production serving (vLLM draft models, EAGLE, MTP, n-gram)](deployment/speculative-decoding-in-serving.md): cut inter-token latency of a self-hosted LLM without changing its outputs (status: stable; verified: 2026-10-24)
+- [Speculative decoding in production serving (vLLM draft models, EAGLE, MTP, n-gram)](deployment/speculative-decoding-in-serving.md): cut inter-token latency of a self-hosted LLM without changing its outputs (status: stable; verified: 2026-12-31)
 - [Streaming ML pipelines (Kafka, stream processing, real-time features and inference)](deployment/streaming-ml-pipelines.md): score card transactions for fraud within a second using features from the last 5 minutes (status: stable; verified: 2026-10-15)
 - [Tool calling with self-hosted open models (vLLM tool parsers, Ollama, llama.cpp)](deployment/tool-calling-with-self-hosted-models.md): make a self-hosted open-weight model return OpenAI-style tool_calls from vLLM (status: stable; verified: 2026-10-24)
 

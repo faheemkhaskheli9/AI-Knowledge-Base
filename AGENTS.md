@@ -46,7 +46,7 @@ expired. `license` is null because this repo has no license file: that is not a 
    and a kebab-case filename.
 2. Fill in every section. Code must be minimal and runnable, and use the
    official SDK/API.
-3. Cite official sources for volatile facts. Set `last_verified` to today.
+3. Search the web before every knowledge-base update. Prefer original papers, official documentation and standards; verify against the existing topic and backlog first, distinguish preprints from established evidence, and cite the sources actually consulted. Set `last_verified` to today only for evidence reviewed; do not silently refresh unverified facts. Record limitations and an adversarial check. Add runnable standalone examples or link an existing relevant simulation when appropriate.
    Do not invent version numbers, benchmarks or prices; leave them out instead.
 4. Link a new topic from at least one existing topic's `## Related` (usually
    its overview topic), or agents following links never reach it. A new

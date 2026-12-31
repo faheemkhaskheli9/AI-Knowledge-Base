@@ -9,12 +9,13 @@ use_cases:
   - "choose a public benchmark (SWE-bench, tau-bench, GAIA, WebArena, OSWorld, Terminal-Bench) for my agent type"
   - "make agent evals reproducible with a replayable sandbox and state-based grading"
 status: stable
-last_verified: 2026-10-11
+last_verified: 2026-12-31
 sources:
   - https://arxiv.org/abs/2310.06770
   - https://www.swebench.com/verified.html
   - https://github.com/SWE-bench/SWE-bench
   - https://arxiv.org/abs/2406.12045
+  - https://arxiv.org/abs/2506.07982
   - https://arxiv.org/abs/2311.12983
   - https://arxiv.org/abs/2307.13854
   - https://arxiv.org/abs/2404.07972
@@ -49,6 +50,7 @@ Evaluating an agent means scoring a multi-step run, not one output. Grade the ou
 | SWE-bench | Resolving real GitHub issues in Python repos by editing the codebase | 2,294 task instances from 12 popular Python repositories (paper); Docker-based evaluation (repo) |
 | SWE-bench Verified | Human-validated subset of SWE-bench | 500 instances; human annotators reviewed each for sound problem descriptions, tests and solvability; built with OpenAI (swebench.com) |
 | tau-bench | Tool-using agent talking to a simulated user under domain policy rules | Success = end-of-conversation database state matches the annotated goal state; introduces `pass^k` |
+| tau²-bench | Coordination when the agent and simulated user both change the environment | Telecom dual-control tasks; measures communication and coordination in addition to reasoning |
 | GAIA | General assistant questions: reasoning, multimodality, web browsing, tool use | 466 questions, answers to 300 withheld for a leaderboard; simple for humans, hard for AI |
 | WebArena | Long-horizon tasks on self-hosted functional websites | Four domains: e-commerce, social forum, collaborative software development, content management; judged on functional correctness of completion |
 | OSWorld | Open-ended tasks in a real computer environment | 369 tasks across real web and desktop apps, OS file operations and multi-app workflows; per-task execution-based evaluation script |
@@ -60,9 +62,10 @@ Scores move constantly and benchmark versions change; look up current numbers on
 Stdlib-only scorer for one recorded trajectory: outcome check, tool-call accuracy against an expected list, and budget violation.
 ```python
 from collections import Counter
+import json
 
 def call_key(c):
-    return (c["tool"], tuple(sorted(c["args"].items())))
+    return (c["tool"], json.dumps(c["args"], sort_keys=True, separators=(",", ":")))
 
 def score(traj, expected, final_state, goal_state, max_turns, max_cost):
     actual = Counter(call_key(c) for c in traj["calls"])
@@ -88,6 +91,25 @@ print(r)
 # {'success': True, 'call_precision': 0.6666666666666666, 'call_recall': 1.0, 'over_turns': True, 'over_cost': False}
 ```
 Reading the result: the task succeeded and every expected call was made (recall 1.0), but one redundant call lowered precision and pushed the run over its turn budget. In a real harness, record `traj` from the agent loop ([[agents]]), reset the sandbox before each trial, and run each task several times.
+
+### Reliability under repeated trials
+
+For a task with n independent, identically configured trials and s successes, estimate the probability that all k sampled runs succeed as C(s,k)/C(n,k). Average across tasks equally; do not pool easy and difficult tasks. This is pass^k, not pass@k (at least one success). Include policy compliance and budget checks in the success predicate, not just end-state correctness.
+
+```python
+from math import comb
+
+def reliability(results, k):
+    if not results or k < 1 or any(len(r) < k for r in results):
+        raise ValueError("need at least k trials for every task")
+    return sum(comb(sum(r), k) / comb(len(r), k) for r in results) / len(results)
+
+assert reliability([[True, True, False], [True, True, True]], 1) == (2/3 + 1)/2
+assert reliability([[True, True, False], [True, True, True]], 2) == (1/3 + 1)/2
+assert reliability([[False, False]], 2) == 0
+```
+
+For a customer-support agent, use tau²-bench-style dual control: simulate a user carrying out instructions, make both sides observe only their allowed state, and test missed confirmations, ambiguous actions and recovery. Pin the user simulator and task version. Compare controlled variants where the user can or cannot act to diagnose coordination errors. Reset state between trials, bootstrap by task (not by individual dependent turns), and track policy violations, cost per successful task, latency and abstention separately. Treat synthetic-user results as a proxy, not proof of real customer satisfaction.
 
 ## Choosing / trade-offs
 - **Outcome vs trajectory**: outcome is robust to alternative valid paths; trajectory catches policy violations and waste. Gate on outcome, alert on trajectory.
@@ -117,6 +139,7 @@ Reading the result: the task succeeded and every expected call was made (recall 
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/testing/testing-strategy-and-pyramid.md - where evals sit next to other tests.
 
 ## References
+- Barres et al., tau²-bench (2025): https://arxiv.org/abs/2506.07982
 - Jimenez et al., SWE-bench: https://arxiv.org/abs/2310.06770
 - SWE-bench Verified: https://www.swebench.com/verified.html
 - SWE-bench repository (Docker evaluation): https://github.com/SWE-bench/SWE-bench
