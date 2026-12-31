@@ -281,6 +281,8 @@ Small NumPy or pure-Python builds of the pieces inside a modern LLM, in dependen
 
 ### Advanced RL and NeuroAI research
 
+For research design, read [[neuroai-brain-alignment]] and [[agi-capability-evaluation]] before claiming neuroscientific fidelity or general intelligence. For lifelong agents, use the experience-on/off and held-out transfer controls in [[agent-memory-lifecycle]].
+
 1. [[reinforcement-learning]] — define task and interaction semantics.
 2. [[actor-critic-from-scratch]] — learn the temporal-difference update and its assumptions.
 3. [[reliable-reinforcement-learning-evaluation]] — freeze task splits, seeds and fair budgets first.

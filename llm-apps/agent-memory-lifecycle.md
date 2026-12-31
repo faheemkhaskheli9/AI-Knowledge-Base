@@ -18,6 +18,10 @@ sources:
   - https://arxiv.org/abs/2605.12493
   - https://arxiv.org/abs/2605.18421
   - https://arxiv.org/abs/2605.07313
+  - https://arxiv.org/abs/2608.01149
+  - https://arxiv.org/abs/2608.04003
+  - https://arxiv.org/abs/2610.08902
+  - https://aclanthology.org/2026.findings-emnlp.770/
 ---
 
 # Agent memory lifecycle (importance, decay, context budget, retention, audit)
@@ -141,6 +145,46 @@ Measure the injection size instead of guessing it: replay a labelled query set a
 
 For a local experiment, compare no memory, full context (when it fits), keyword/vector retrieval and structured versioned memory. Freeze task seeds and gold evidence, grow irrelevant history geometrically, and log exact evidence recall, update correctness, abstention, tenant leakage, p95 latency and cost. Use synthetic records with variable lengths, conflicting facts, and deleted records. Report uncertainty over tasks and seeds; none of these preprints proves production safety or AGI-like memory.
 
+### Lifelong agents and evidence of self-improvement (2026)
+
+PATH-Bench (August 2026 preprint) evaluates task streams with helpful and interfering experience and shows that transfer and retention need separate measurements. PAST-Bench (August 2026 preprint) compares fresh-session agents with retained experience enabled or disabled and inspects the save/retrieve/update pathway. Agent Plasticity (October 2026 preprint) evaluates learning efficiency, future performance and transfer to held-out interactions. StuLife (EMNLP Findings 2026) uses synthetic stateful interaction to test selected lifelong-agent capabilities.
+
+A practical experiment for an experience-learning agent:
+
+1. Freeze the base model and environment version, set a total interaction/token budget and preregister old tasks plus unseen task combinations.
+2. Create independent sequences with helpful and misleading histories, matched for exposure length. Randomize task order across seeds. End each episode with a fresh session.
+3. Compare no-memory, read-only static memory, experience-writing memory, and a separate weight-update variant. Replay identical environments and use the same tools; account for training and retrieval compute.
+4. At checkpoints evaluate acquisition, delayed retention, interference, correction of outdated facts, and transfer. Use held-out seeds and task families, and record the provenance of memories actually used.
+5. Keep learning artifacts versioned, preserve the original, validate changes in a sandbox and require approval for promotion. No system should be permitted to change its own hidden grader, access controls, release criteria or spending limit.
+
+Standalone diagnostic on fabricated scores, to separate memory-enabled gains from transfer and forgetting. It is not a benchmark result.
+
+```python
+from statistics import fmean
+
+def compare(pairs):
+    # One row per independent seed, matched on task sequence and compute allowance.
+    if len(pairs) < 2 or len({r["seed"] for r in pairs}) != len(pairs):
+        raise ValueError("need independent seed pairs")
+    keys = ("no_memory_new", "memory_new", "old_before", "old_after", "heldout")
+    if any(not 0 <= r[k] <= 1 for r in pairs for k in keys):
+        raise ValueError("invalid score")
+    return {
+        "memory_gain": fmean(r["memory_new"]-r["no_memory_new"] for r in pairs),
+        "retention_change": fmean(r["old_after"]-r["old_before"] for r in pairs),
+        "heldout_accuracy": fmean(r["heldout"] for r in pairs),
+    }
+
+rows = [dict(seed=i, no_memory_new=.5, memory_new=.7, old_before=.8,
+             old_after=.6, heldout=.55) for i in range(3)]
+r = compare(rows)
+assert abs(r["memory_gain"] - .2) < 1e-9
+assert abs(r["retention_change"] + .2) < 1e-9
+assert abs(r["heldout_accuracy"] - .55) < 1e-9
+```
+
+This example shows why a gain on later seen tasks cannot alone demonstrate lifelong intelligence. The real benchmark must additionally compare held-out accuracy against a matched no-memory control, report uncertainty by seed, and audit the evidence chain and failures. External memory may improve behavior without any parameter update or recursive improvement in general learning ability ([[agi-capability-evaluation]]).
+
 ## Choosing / trade-offs
 - **Decay rate**: fast keeps memory current but forgets stable facts; validate against how often facts in your domain actually go stale.
 - **Weights**: importance-heavy for safety/compliance, recency-heavy for preferences, similarity-heavy for open Q&A. Tune on the eval curve.
@@ -176,6 +220,10 @@ Name the failure before fixing it; each needs a different tool:
 - [[pii-redaction-placeholders]] - keeping identifiers out of what is sent to the model.
 
 ## References
+- PATH-Bench (2026 preprint): https://arxiv.org/abs/2608.01149
+- PAST-Bench (2026 preprint): https://arxiv.org/abs/2608.04003
+- Agent Plasticity (2026 preprint): https://arxiv.org/abs/2610.08902
+- StuLife (EMNLP Findings 2026): https://aclanthology.org/2026.findings-emnlp.770/
 - LongMemEval-V2 (2026 preprint): https://arxiv.org/abs/2605.12493
 - EvoMemBench (2026 preprint): https://arxiv.org/abs/2605.18421
 - Scale-conditioned evaluation of agent memory (2026 preprint): https://arxiv.org/abs/2605.07313

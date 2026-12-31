@@ -480,5 +480,23 @@
     "expect": [
       "continual-learning"
     ]
+  },
+  {
+    "q": "NeuroAI brain inspired architecture neural predictivity representational similarity brain score",
+    "expect": [
+      "neuroai-brain-alignment"
+    ]
+  },
+  {
+    "q": "AGI capability evaluation ARC AGI 3 novel interactive tasks human action efficiency",
+    "expect": [
+      "agi-capability-evaluation"
+    ]
+  },
+  {
+    "q": "lifelong agent memory self improvement retained experience interference path bench",
+    "expect": [
+      "agent-memory-lifecycle"
+    ]
   }
 ]
