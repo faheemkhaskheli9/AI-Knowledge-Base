@@ -420,5 +420,23 @@
     "expect": [
       "agent-evaluation"
     ]
+  },
+  {
+    "q": "adaptive test time compute reasoning budget verifier pass@N",
+    "expect": [
+      "test-time-compute-scaling"
+    ]
+  },
+  {
+    "q": "task decomposition validate planner dependency cycle explicit goal before tool execution",
+    "expect": [
+      "task-decomposition-and-handoffs"
+    ]
+  },
+  {
+    "q": "long running agents checkpoint intent approval idempotency budget crash recovery",
+    "expect": [
+      "long-running-agents"
+    ]
   }
 ]

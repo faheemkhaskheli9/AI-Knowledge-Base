@@ -9,13 +9,15 @@ use_cases:
   - "run an agent over many sessions and context windows on one project"
   - "choose between Temporal, LangGraph checkpoints and a hand-rolled job table"
 status: stable
-last_verified: 2026-10-15
+last_verified: 2026-12-31
 sources:
   - https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
   - https://docs.langchain.com/oss/python/langgraph/persistence
   - https://docs.langchain.com/oss/python/langgraph/human-in-the-loop
   - https://docs.temporal.io/workflows
   - https://www.anthropic.com/engineering/building-effective-agents
+  - https://www.anthropic.com/research/harness-design-long-running-apps
+  - https://docs.langchain.com/oss/python/langgraph/functional-api
 ---
 
 # Long-running agents (checkpointing, durable execution, approvals, budgets)
@@ -39,15 +41,15 @@ and stop when a token, money or time budget runs out.
   workflow code must be deterministic; LLM and tool calls go in *activities*,
   whose results are recorded and retried (Temporal docs).
 - **Idempotent side effects**: a crash between "tool ran" and "checkpoint
-  saved" means the step runs again on resume. Give every side-effecting call an
-  idempotency key (run ID + step number) so a retry does not double-charge,
+  saved" means the step runs again on resume. Persist the exact tool intent before execution and give every side-effecting call an
+  idempotency key (run ID + immutable operation ID) so a retry does not double-charge,
   double-email or double-merge.
 - **Human-in-the-loop (HITL) approval**: before an irreversible action the agent
   writes a pending-approval record, checkpoints and *exits*. An approval (UI,
   Slack, email link) resumes the run with the decision. LangGraph's
   `interrupt()` + `Command(resume=...)` is this pattern built in.
 - **Budgets**: hard caps on steps, tokens, dollars and wall-clock time, checked
-  before each model call and stored in the checkpoint so a resume cannot reset
+  before each model call using a worst-case reservation, then reconciled against usage and stored in the checkpoint so a resume cannot reset
   them. Exceeding a cap ends the run in a clear `budget_exceeded` state, not an
   exception lost in logs.
 - **Many context windows**: long work spans several sessions. Anthropic's
@@ -78,7 +80,7 @@ is a scripted stub so the block runs offline.
 import json
 import sqlite3
 
-db = sqlite3.connect(":memory:")
+db = sqlite3.connect(":memory:")  # simulated worker restart, not process durability
 db.execute("CREATE TABLE runs (id TEXT PRIMARY KEY, state TEXT)")
 db.execute("CREATE TABLE effects (key TEXT PRIMARY KEY, result TEXT)")  # idempotency ledger
 
@@ -103,6 +105,7 @@ def run_tool(name, args, key):
     else:
         result = {"amount_due": 120}
     db.execute("INSERT INTO effects VALUES (?, ?)", (key, json.dumps(result)))
+    db.commit()  # simulated downstream durable idempotency ledger
     return result
 
 def save(run_id, state):
@@ -114,35 +117,54 @@ def load(run_id):
 
 def start(run_id, task, max_tokens=5_000, max_steps=10):
     save(run_id, {"task": task, "step": 0, "tokens": 0, "status": "running", "log": [],
-                  "budget": {"tokens": max_tokens, "steps": max_steps}, "approval": None})
+                  "budget": {"tokens": max_tokens, "steps": max_steps}, "approval": None,
+                  "intent": None})
 
 def advance(run_id, crash_after_tool=False):
-    """Run until done, paused for approval, out of budget, or crashed."""
+    """Advance a single-worker simulation with an immutable checkpointed intent."""
     s = load(run_id)
     while s["status"] == "running":
-        if s["step"] >= s["budget"]["steps"] or s["tokens"] >= s["budget"]["tokens"]:
-            s["status"] = "budget_exceeded"; break
-        decision, used = fake_model(s)
-        s["tokens"] += used
+        if s["intent"] is None:
+            # The scripted model has a known maximum of 400 output tokens per call.
+            # Reserve this amount before starting; do not re-spend after approval.
+            if (s["step"] >= s["budget"]["steps"]
+                    or s["tokens"] + 400 > s["budget"]["tokens"]):
+                s["status"] = "budget_exceeded"
+                break
+            s["tokens"] += 400
+            save(run_id, s)
+            decision, used = fake_model(s)
+            assert 0 <= used <= 400
+            s["tokens"] += used - 400
+            s["intent"] = decision
+            save(run_id, s)
+        decision = s["intent"]
         if "final" in decision:
-            s["status"], s["answer"] = "done", decision["final"]; break
-        if decision["tool"] in RISKY and s["approval"] != s["step"]:
+            s["status"], s["answer"] = "done", decision["final"]
+            break
+        if decision["tool"] in RISKY and s["approval"] != decision:
             s["status"], s["pending"] = "waiting_approval", decision
-            break                                # checkpoint and exit; no process waits
+            break
         key = f"{run_id}:{s['step']}"
         result = run_tool(decision["tool"], decision["args"], key)
         if crash_after_tool:
             raise RuntimeError("worker died before checkpoint")
+        if decision["tool"] in RISKY and not result.get("ok"):
+            s["status"] = "failed"
+            break
         s["log"].append({"step": s["step"], "tool": decision["tool"], "result": result})
         s["step"] += 1
+        s["intent"], s["approval"] = None, None
         save(run_id, s)
     save(run_id, s)
     return s["status"]
 
 def approve(run_id, ok: bool):
     s = load(run_id)
+    if s["status"] != "waiting_approval" or s.get("pending") != s["intent"]:
+        raise ValueError("no matching pending action")
     if ok:
-        s["status"], s["approval"] = "running", s["step"]
+        s["status"], s["approval"] = "running", s["pending"]
     else:
         s["status"] = "cancelled"
     s.pop("pending", None)
@@ -157,12 +179,19 @@ except RuntimeError as e:
     print("crash:", e)
 print(advance("run-1"))                          # resume from checkpoint -> done
 s = load("run-1")
-assert s["status"] == "done" and CALLS["refunds"] == 1, (s, CALLS)
+assert s["status"] == "done" and CALLS["refunds"] == 1 and s["tokens"] == 1200, (s, CALLS)
+assert s["log"][-1]["result"]["refund_id"] == "R-1"
 print(s["answer"], "| refunds executed:", CALLS["refunds"], "| tokens:", s["tokens"])
 
 start("run-2", "same task, tiny budget", max_tokens=500)
-print("run-2:", advance("run-2"))                # budget_exceeded after one model call
+assert advance("run-2") == "budget_exceeded" and load("run-2")["tokens"] == 400
+start("run-3", "test approval denial")
+assert advance("run-3") == "waiting_approval"
+approve("run-3", False)
+assert advance("run-3") == "cancelled" and CALLS["refunds"] == 1
 ```
+
+This demo simulates a worker failure in a single process; in-memory SQLite and the fake downstream ledger cannot survive process exit. For real durability use persistent storage, atomic compare-and-swap or leases for concurrent workers, a durable outbox and a downstream idempotency contract. Reserve and reconcile actual provider usage (including an ambiguous timeout) in separate accounting records; approvals need an expiry, actor binding and precondition recheck. An intent must not be regenerated after approval.
 
 LangGraph's built-in version (checkpointer + `interrupt`); swap `InMemorySaver`
 for a Postgres/SQLite saver in production:
@@ -191,6 +220,12 @@ cfg = {"configurable": {"thread_id": "run-42"}}
 graph.invoke({"amount": 120, "status": "new"}, cfg)        # pauses at interrupt
 print(graph.invoke(Command(resume="yes"), cfg))           # resumes the same thread
 ```
+
+### Harness design, recovery and adversarial tests (2026)
+
+Anthropic's March 2026 engineering report explores application development harnesses with separate generation and evaluation roles. Treat this as practitioner evidence, not a guarantee that multi-agent review will outperform simpler systems. Independent checks and versioned artifacts matter more than the number of agents. LangGraph's Functional API documentation notes that interrupted tasks may rerun and that completed task outputs can be restored; use this alongside downstream idempotency, not as a replacement for it.
+
+Test restart boundaries before and after intent persistence, model response, approval, tool request, tool response and checkpoint commit. Inject duplicate deliveries, stale approvals, budget exhaustion, timeouts with unknown external outcomes and concurrent resumes. Define success as correct final world state, no duplicate side effects, no unauthorized action, compliance with cost/step limits and an auditable recovery trace. Track recovery success separately from normal success ([[agent-evaluation]]). For external actions with no idempotency or status query, stop for reconciliation rather than blindly retry.
 
 ## Choosing / trade-offs
 | Option | Good for | Cost |
@@ -246,6 +281,8 @@ print(graph.invoke(Command(resume="yes"), cfg))           # resumes the same thr
   while a long run is in flight.
 
 ## References
+- Anthropic, Harness design for long-running application development (March 2026): https://www.anthropic.com/research/harness-design-long-running-apps
+- LangGraph Functional API, durable side effects and idempotency: https://docs.langchain.com/oss/python/langgraph/functional-api
 - Anthropic, Effective harnesses for long-running agents: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
 - Anthropic, Building effective agents: https://www.anthropic.com/engineering/building-effective-agents
 - LangGraph persistence: https://docs.langchain.com/oss/python/langgraph/persistence
