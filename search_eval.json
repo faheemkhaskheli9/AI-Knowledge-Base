@@ -438,5 +438,23 @@
     "expect": [
       "long-running-agents"
     ]
+  },
+  {
+    "q": "computer use agent screenshot coordinates stale observation visual grounding OSWorld",
+    "expect": [
+      "computer-use-agents"
+    ]
+  },
+  {
+    "q": "vision language action robot evaluation safety moving targets policy latency",
+    "expect": [
+      "vision-language-action-models"
+    ]
+  },
+  {
+    "q": "edge on device inference camera ONNX provider quantization thermal benchmark",
+    "expect": [
+      "edge-on-device"
+    ]
   }
 ]
