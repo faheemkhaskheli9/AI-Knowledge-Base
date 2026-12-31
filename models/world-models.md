@@ -9,7 +9,7 @@ use_cases:
   - "decide between a physics simulator and a learned world model"
   - "run an open camera-controlled world model on one GPU"
 status: stable
-last_verified: 2026-10-15
+last_verified: 2026-12-31
 sources:
   - https://arxiv.org/abs/1803.10122
   - https://arxiv.org/abs/2301.04104
@@ -19,6 +19,9 @@ sources:
   - https://docs.nvidia.com/cosmos/latest/
   - https://deepmind.google/discover/blog/genie-3-a-new-frontier-for-world-models/
   - https://blog.google/innovation-and-ai/models-and-research/google-deepmind/project-genie/
+  - https://arxiv.org/abs/2607.02403
+  - https://arxiv.org/abs/2609.37644
+  - https://arxiv.org/abs/2612.06840
 ---
 
 # World models (predictive and interactive)
@@ -127,6 +130,32 @@ Large world models are used through their own repos and checkpoints (NVIDIA
 Cosmos docs, the SANA code in NVLabs' Sana repository); they need data-centre
 or high-end consumer GPUs and multi-GB downloads.
 
+### World-model validation and persistent state (2026)
+
+- ACID (July 2026 preprint) checks action consistency using inverse dynamics during planning; a visually plausible prediction can still be inconsistent with the input action.
+- Dual-WM (September 2026 preprint) separates local control representations from longer-range plan representations and reports improved goal-conditioned planning on its test tasks.
+- PAST-WM (December 2026 preprint) uses history-conditioned persistent state to predict consequences that may no longer be visible, with a procedural planning benchmark (PROSE-Bench).
+
+Compare prediction error at horizons 1, 5, 10 and 50, held-out intervention accuracy, state persistence after occlusion, closed-loop task success, planning compute and uncertainty calibration under distribution shift. Use disjoint episodes, not adjacent frames, for train/validation/test. Test action-shuffled, frozen, physics-based and memory-only baselines; a visually realistic video is not enough. Replan from actual observations when predicted state becomes unreliable, with independent safety checks for any physical action.
+
+Standalone toy: verify that a valid terminal state is insufficient if intermediate transitions contradict the commanded actions. This scalar example demonstrates the diagnostic idea, not the method proposed by ACID.
+
+```python
+def path_cost(states, actions, goal, consistency_weight=1):
+    if len(states) != len(actions) + 1 or consistency_weight < 0:
+        raise ValueError("invalid trajectory")
+    residual = sum(abs((b-a)-u) for a,b,u in zip(states, states[1:], actions))
+    return abs(states[-1]-goal) + consistency_weight * residual
+
+actions = [1, 1, 1]
+assert path_cost([0, 1, 2, 3], actions, 3) == 0
+assert path_cost([0, 0, 0, 3], actions, 3) == 4
+# Both have the same final image/state; only the first respects toy dynamics.
+assert path_cost([0, 0, 0, 3], actions, 3, consistency_weight=0) == 0
+```
+
+For real tasks, inverse dynamics can be ambiguous or underdetermined, and a learned inverse model can fail together with the forward model. Measure against independently observed outcomes, not merely internal agreement. No benchmark or learned predictor certifies a physical controller.
+
 ## Choosing / trade-offs
 | Need | Lean toward |
 |---|---|
@@ -166,6 +195,9 @@ or high-end consumer GPUs and multi-GB downloads.
 - [[manufacturing-iot]] - industrial robotics scenarios.
 
 ## References
+- Seo et al., ACID (2026 preprint): https://arxiv.org/abs/2607.02403
+- Zhao et al., Dual-WM (2026 preprint): https://arxiv.org/abs/2609.37644
+- Tran and Grauman, Persistent-State World Models (2026 preprint): https://arxiv.org/abs/2612.06840
 - Ha & Schmidhuber, World Models (2018): https://arxiv.org/abs/1803.10122
 - Hafner et al., DreamerV3 (2023): https://arxiv.org/abs/2301.04104
 - Assran et al., V-JEPA 2 (2025): https://arxiv.org/abs/2506.09985

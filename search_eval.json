@@ -456,5 +456,29 @@
     "expect": [
       "edge-on-device"
     ]
+  },
+  {
+    "q": "autonomous scientific discovery research agent hypothesis preregistered reproducibility evidence",
+    "expect": [
+      "autonomous-scientific-discovery"
+    ]
+  },
+  {
+    "q": "experiment tracking research agent artifact hash dataset provenance",
+    "expect": [
+      "experiment-tracking"
+    ]
+  },
+  {
+    "q": "world model action consistency persistent state horizon prediction",
+    "expect": [
+      "world-models"
+    ]
+  },
+  {
+    "q": "continual learning forgetting accuracy matrix replay backward transfer",
+    "expect": [
+      "continual-learning"
+    ]
   }
 ]
