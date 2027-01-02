@@ -29,6 +29,12 @@ can look things up before they build.
   generated with INDEX.md.
 - **External repository candidates:** [33 third-party projects for deferred review](references/third-party-repository-review-2026-10.md), with project-specific GitHub issues and evaluation criteria.
 
+## Artificial intelligence and machine learning resources
+
+Use this AI knowledge base as a study and implementation reference for machine learning (ML), deep learning, large language models (LLMs), natural language processing (NLP), retrieval-augmented generation (RAG), AI agents and agentic AI, computer vision, reinforcement learning, model evaluation and MLOps. The topic index and learning paths cover Python implementations, AI engineering and practical model deployment.
+
+For complementary foundations, see the [Computer Science Knowledge Base](https://github.com/faheemkhaskheli9/Computer-Science-Knowledge-Base) (system design and cybersecurity), [Engineering Knowledge Base](https://github.com/faheemkhaskheli9/Engineering-Knowledge-Base) (robotics and engineering simulations), and [Medical Knowledge Base](https://github.com/faheemkhaskheli9/Medical-Knowledge-Base) (medical reference material).
+
 ## Search from the command line
 
 ```bash
@@ -105,3 +111,5 @@ pip install -r requirements.txt
 python manage.py runserver      # http://127.0.0.1:8000 ; or: runserver 127.0.0.1:8001
 python manage.py test webapp
 ```
+
+Browse the [public knowledge base directory](https://github.com/faheemkhaskheli9/KnowledgeBase) for other disciplines.

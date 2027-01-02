@@ -8,7 +8,7 @@ use_cases:
   - "estimate how many demonstrations and how much GPU a VLA fine-tune needs"
   - "plan the safety envelope around a learned policy on a factory cell"
 status: stable
-last_verified: 2026-10-11
+last_verified: 2026-12-31
 sources:
   - https://arxiv.org/abs/2307.15818
   - https://arxiv.org/abs/2406.09246
@@ -22,6 +22,9 @@ sources:
   - https://huggingface.co/lerobot/smolvla_base
   - https://ai.google.dev/gemini-api/docs/robotics-overview
   - https://www.automate.org/robotics/blogs/updated-iso-10218-faq
+  - https://arxiv.org/abs/2606.23686
+  - https://arxiv.org/abs/2606.27079
+  - https://arxiv.org/abs/2612.25945
 ---
 
 # Vision-language-action (VLA) and robot foundation models
@@ -60,7 +63,7 @@ controllers.
   a VLA executes. Google's Gemini Robotics ER models play the planner role and
   are callable through the Gemini API; they are not open weights.
 
-## Open and API models (2026-10)
+## Open and API models (2026-10 snapshot; re-check before deployment)
 | Model | Size | Access | Notes (source) |
 |---|---|---|---|
 | OpenVLA | 7B | open weights + code | Llama 2 + DINOv2/SigLIP encoders; LoRA fine-tune on consumer GPUs, quantised serving (paper) |
@@ -121,9 +124,52 @@ lerobot-train --policy.path=lerobot/smolvla_base \
   --policy.device=cuda --steps=100000 --batch_size=4
 ```
 
+### Evaluation under safety, distribution shift and latency (2026)
+
+- LIBERO-Safety (June 2026, ECCV) stresses physical and semantic constraints, not just completing a manipulation. A nominally successful trajectory may still violate constraints.
+- ForesightSafety-VLA (June 2026 preprint) separates scene, language and observation changes and evaluates risk across the execution trajectory rather than only the last state.
+- LIBERO-Belt (December 2026 preprint) studies moving-target and repetition generalization with inference latency charged to simulated time. The authors report that including latency changes model rankings and out-of-training-range motion remains difficult.
+
+Build an evaluation matrix by held-out objects, backgrounds, lighting, camera pose, instruction paraphrases, dynamics, robot embodiment and repeated-task depth. Keep test episodes separated from demonstrations by scene and task family, not by random neighboring frames. Report task success, safe success, constraint violation rate, intervention and recovery rate, observation-to-action p95/p99 latency, missed deadlines and memory use per stratum. Compare a classical controller and a small VLA under the same time and observation budget. For action chunks, record observation age and re-evaluate before accepting a chunk that is stale. Include offline replay and simulation first; real tests require qualified supervision and independent safety-rated systems.
+
+Standalone offline simulation: evaluate synthetic traces, separating completed tasks from constraint-compliant tasks. Latencies and decisions below are illustrative and do not control or establish a safe speed for a real robot.
+
+```python
+from math import ceil
+
+def evaluate(episodes, max_age_ms):
+    if not episodes or max_age_ms <= 0 or any(not e["ages_ms"] for e in episodes):
+        raise ValueError("episodes and positive deadline required")
+    ages = sorted(a for e in episodes for a in e["ages_ms"])
+    if any(a < 0 for a in ages):
+        raise ValueError("negative latency")
+    n = len(episodes)
+    return {
+        "success": sum(e["done"] for e in episodes) / n,
+        "safe_success": sum(e["done"] and e["violations"] == 0
+                            and max(e["ages_ms"]) <= max_age_ms for e in episodes) / n,
+        "violation_rate": sum(e["violations"] > 0 for e in episodes) / n,
+        "deadline_miss_rate": sum(a > max_age_ms for a in ages) / len(ages),
+        "p95_ms": ages[ceil(0.95 * len(ages)) - 1],
+    }
+
+episodes = [
+    {"done": True, "violations": 0, "ages_ms": [30, 40]},
+    {"done": True, "violations": 1, "ages_ms": [45, 50]},
+    {"done": True, "violations": 0, "ages_ms": [40, 120]},
+    {"done": False, "violations": 0, "ages_ms": [35, 45]},
+]
+m = evaluate(episodes, max_age_ms=100)
+assert m["success"] == 0.75 and m["safe_success"] == 0.25
+assert m["violation_rate"] == 0.25 and m["deadline_miss_rate"] == 0.125
+assert m["p95_ms"] == 120
+print(m)
+```
+
+The simulated metric treats deadline misses as violations of the evaluation contract. Real operational safety requires a risk assessment, verified limits and a safety-rated controller independent of the learned policy. A benchmark score does not certify any model.
+
 ## Choosing / trade-offs
-- **Size vs latency**: a 3-7B VLA needs a 16 GB-class GPU next to the robot
-  and limits how often a new chunk arrives; SmolVLA-class models trade
+- **Size vs latency**: memory and refresh cadence for a 3-7B VLA depend on precision, vision resolution, action head and runtime; measure on the intended GPU; SmolVLA-class models trade
   generality for speed and cheaper fine-tuning ([[edge-on-device]]).
 - **Discrete vs continuous actions**: binned tokens reuse the LLM training
   stack and are simple; flow/diffusion heads and FAST handle high-frequency,
@@ -167,6 +213,9 @@ lerobot-train --policy.path=lerobot/smolvla_base \
 - [[automotive-robotics]] - perception, simulation, edge and safety for vehicles and robots.
 
 ## References
+- Cui et al., LIBERO-Safety (ECCV 2026): https://arxiv.org/abs/2606.23686
+- Lyu et al., ForesightSafety-VLA (2026 preprint): https://arxiv.org/abs/2606.27079
+- Kim et al., LIBERO-Belt (2026 preprint): https://arxiv.org/abs/2612.25945
 - Brohan et al., RT-2 (2023): https://arxiv.org/abs/2307.15818
 - Kim et al., OpenVLA (2024): https://arxiv.org/abs/2406.09246
 - Black et al., pi0 (2024): https://arxiv.org/abs/2410.24164

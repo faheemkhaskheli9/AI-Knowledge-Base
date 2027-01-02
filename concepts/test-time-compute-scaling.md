@@ -9,7 +9,7 @@ use_cases:
   - "set a per-request compute budget that adapts to question difficulty"
   - "estimate how many samples are worth paying for before accuracy plateaus"
 status: stable
-last_verified: 2026-10-15
+last_verified: 2026-12-31
 sources:
   - https://arxiv.org/abs/2408.03314
   - https://arxiv.org/abs/2203.11171
@@ -19,6 +19,9 @@ sources:
   - https://arxiv.org/abs/2305.10601
   - https://arxiv.org/abs/2501.19393
   - https://platform.claude.com/docs/en/build-with-claude/effort
+  - https://proceedings.mlr.press/v306/bilal26a.html
+  - https://proceedings.iclr.cc/paper_files/paper/2026/hash/ae8d4084f418bb51575c2ca6c658a05b-Abstract-Conference.html
+  - https://arxiv.org/abs/2608.04001
 ---
 
 # Test-time compute scaling
@@ -28,11 +31,11 @@ Test-time compute scaling means buying accuracy by spending more computation per
 
 ## Key concepts
 - **Two ways to spend compute**: *sequential* (one longer chain of thought, revisions) and *parallel* (independent samples). Snell et al. found the best split depends on question difficulty: revisions suit easier questions, search/parallel suits harder ones, and a difficulty-adaptive ("compute-optimal") allocation beat best-of-N at equal compute.
-- **Coverage vs selection**: with N samples, *coverage* (pass@N: at least one sample is correct) keeps rising with N (Brown et al., "Large Language Monkeys"), but the gain you get depends on picking the right one. With an exact verifier (unit tests, proof checker) you get coverage; with majority vote or a learned reward model you get much less.
+- **Coverage vs selection**: with N samples, *coverage* (pass@N: at least one sample is correct) keeps rising with N (Brown et al., "Large Language Monkeys"), but the gain you get depends on picking the right one. With a sound and complete verifier for the task you get coverage (ordinary unit tests are rarely complete); with majority vote or a learned reward model you get much less.
 - **Self-consistency**: sample several reasoning paths, take the most common final answer (Wang et al.). Needs a canonical, comparable answer (a number, a label); plateaus once the plurality answer stabilises ([[self-consistency-voting-from-scratch]]).
 - **Best-of-N with a verifier**: score each sample with an outcome reward model (ORM, scores the final answer; Cobbe et al.) or a process reward model (PRM, scores each step; Lightman et al. "Let's verify step by step"). An imperfect verifier can be "reward-hacked" as N grows: it picks confident wrong answers.
 - **Search**: beam search or tree search over reasoning steps guided by a PRM ([[mcts-from-scratch]]); Tree of Thoughts lets the model propose and evaluate partial thoughts.
-- **Thinking budgets**: reasoning models expose a dial (Claude `output_config={"effort": ...}` with levels `low`/`medium`/`high`/`xhigh`/`max` on current models; budget tokens on older ones). Effort is a behavioral signal, not a strict budget ([[reasoning-models]]). "Budget forcing" (s1) shows the same idea for open models: cut thinking short or append "Wait" to extend it.
+- **Thinking budgets**: reasoning models expose a dial (Claude `output_config={"effort": ...}` with levels `low`/`medium`/`high`/`xhigh`/`max` on supported models; budget tokens on some older ones). Effort is a behavioral signal, not a strict budget ([[reasoning-models]]). "Budget forcing" (s1) shows the same idea for open models: cut thinking short or append "Wait" to extend it.
 - **Cost**: parallel sampling multiplies output tokens by N; thinking tokens are billed as output. Price it before shipping ([[llm-cost-calculator]]).
 
 ## When to use / scenarios
@@ -92,30 +95,34 @@ for b, name in enumerate(names):
 
 Typical reading of the output: majority vote helps most for mid-difficulty questions (per-sample accuracy above the most attractive distractor) and can hurt when a distractor is more likely than the correct answer; the oracle column is the ceiling a perfect verifier would reach.
 
-Parallel sampling plus an exact verifier against the Claude API. Current Claude models reject `temperature`, so diversity comes from independent calls (and optionally varied prompts); effort sets the per-call thinking depth. Model ID from [[anthropic-claude]].
+Parallel sampling plus an exact verifier against the Claude API. Sampling control support varies by Claude model; omit unsupported options and obtain diversity through independent calls or varied prompts; effort sets the per-call thinking depth. Model ID from [[anthropic-claude]].
 
 <!-- skip-check: needs ANTHROPIC_API_KEY and network -->
 ```python
-import anthropic, re
+import anthropic, re, os
 
 client = anthropic.Anthropic()
 
-def solve(question, effort="medium"):
+def solve(question, effort="medium", max_tokens=16000):
     r = client.messages.create(
-        model="claude-sonnet-5-5", max_tokens=16000,
+        model=os.environ["CLAUDE_REASONING_MODEL"], max_tokens=max_tokens,
         output_config={"effort": effort},
         messages=[{"role": "user", "content": question + "\nEnd with 'ANSWER: <integer>'."}])
     text = "".join(b.text for b in r.content if b.type == "text")
     m = re.search(r"ANSWER:\s*(-?\d+)", text)
     return (int(m.group(1)) if m else None), r.usage.output_tokens
 
-def verify(ans):                    # replace with a real checker: unit tests, a solver, a schema
-    return ans is not None and ans % 7 == 0
+def verify(ans):
+    valid = [x for x in range(100, 1000) if x % 7 == 0 and sum(map(int, str(x))) == 13]
+    return bool(valid) and ans == min(valid)
 
-def best_of_n(question, n=4, effort="medium"):
+def best_of_n(question, n=4, effort="medium", output_budget=32000):
     spent = 0
     for _ in range(n):              # sequential early exit; use a thread pool for parallel calls
-        ans, toks = solve(question, effort)
+        remaining = output_budget - spent
+        if remaining <= 0:
+            break
+        ans, toks = solve(question, effort, max_tokens=min(16000, remaining))
         spent += toks
         if verify(ans):
             return ans, spent
@@ -123,6 +130,44 @@ def best_of_n(question, n=4, effort="medium"):
 
 print(best_of_n("Find the smallest 3-digit multiple of 7 whose digits sum to 13."))
 ```
+
+### Adaptive allocation and protocol-matched evaluation (2026)
+
+- Plan-and-Budget (ICLR 2026) decomposes reasoning into subproblems and assigns budgets using estimated complexity; its reported efficiency improvements are benchmark-specific.
+- Bilal et al. (ICML 2026) use process-verifier scores during iterative generation and selection, not only after generation.
+- Hariri et al. (August 2026 preprint) distinguish sequential deliberation, completed-candidate selection and prefix search. They propose reporting the full inference system and its protocol rather than comparing unaligned scalar budgets.
+
+For a fair experiment, pin the model, prompts, seeds, verifier, candidate selection, input distribution and deadline. Count all generation, verifier and planning compute, including failed attempts. Report final selected-answer accuracy, pass@N only as a candidate-bank diagnostic, cost, output-token p50/p95, latency and abstention separately. Compare selectors at equal candidate banks as well as end-to-end budget; tune on validation tasks and hold out test tasks. A PRM can reward plausible but invalid steps, so an independent gold test remains essential.
+
+Standalone deterministic simulation: an adaptive budget controller with an exact task-specific verifier. These answer candidates and costs are synthetic, not LLM measurements. Check the cost of verification as well as generation; refuse to start work that cannot fit.
+
+```python
+def choose(candidates, budget, verify, verify_cost=1):
+    if budget < 0 or verify_cost < 0:
+        raise ValueError("invalid budget")
+    spent = 0
+    for answer, generation_cost in candidates:
+        if generation_cost <= 0:
+            raise ValueError("invalid candidate cost")
+        if spent + generation_cost + verify_cost > budget:
+            break
+        spent += generation_cost + verify_cost
+        if verify(answer):
+            return answer, spent
+    return None, spent
+
+def exact(answer):
+    return answer == next(x for x in range(100, 1000)
+                          if x % 7 == 0 and sum(map(int, str(x))) == 13)
+
+assert exact(175) and not exact(105) and not exact(364)
+# First plausible answers are wrong; enough budget permits the correct candidate.
+assert choose([(105, 5), (175, 7)], 14, exact) == (175, 14)
+assert choose([(105, 5), (175, 7)], 13, exact) == (None, 6)
+assert choose([(175, 7)], 7, exact) == (None, 0)
+```
+
+This toy uses known candidate costs; real inference should reserve a worst-case request allowance, set API token/time limits and reconcile actual usage. Output-token limits alone do not cap input tokens, verifier fees or wall-clock latency.
 
 ## Choosing / trade-offs
 - **More samples vs a bigger model**: Snell et al. report that on easier and medium problems, test-time compute on a smaller model could match a much larger one at equal FLOPs, while on the hardest problems pretraining a larger model was the better use of compute. Check on your own eval set.
@@ -135,7 +180,7 @@ print(best_of_n("Find the smallest 3-digit multiple of 7 whose digits sum to 13.
 - Coverage numbers (pass@N) overstate what you can ship unless you have an oracle-quality verifier.
 - Reward models over-optimised by large N pick fluent wrong answers; monitor accuracy as N grows, not just the reward.
 - Answer normalisation matters: "1/2", "0.5" and "50%" must vote together.
-- Samples from the same prompt are correlated; without temperature control (current Claude models) vary the prompt or framing if diversity is too low.
+- Samples from the same prompt can be correlated; when temperature controls are unavailable, vary the prompt or framing and measure the resulting correlations.
 - Higher effort does not reliably make visible answers longer or shorter; it changes thinking volume. Set `max_tokens` large enough for thinking plus the answer.
 - Test-time scaling can amplify a leaked or contaminated eval: check gains on held-out data.
 
@@ -151,6 +196,9 @@ print(best_of_n("Find the smallest 3-digit multiple of 7 whose digits sum to 13.
 - [[synthetic-data-for-llm-training]] - spending inference compute to create training data.
 
 ## References
+- Lin et al., Plan and Budget (ICLR 2026): https://proceedings.iclr.cc/paper_files/paper/2026/hash/ae8d4084f418bb51575c2ca6c658a05b-Abstract-Conference.html
+- Bilal et al., Adaptive test-time compute (ICML 2026): https://proceedings.mlr.press/v306/bilal26a.html
+- Hariri et al., Inference regimes and reproducibility (2026 preprint): https://arxiv.org/abs/2608.04001
 - Snell et al. (2024), Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters: https://arxiv.org/abs/2408.03314
 - Wang et al. (2023), Self-Consistency Improves Chain of Thought Reasoning: https://arxiv.org/abs/2203.11171
 - Cobbe et al. (2021), Training Verifiers to Solve Math Word Problems: https://arxiv.org/abs/2110.14168

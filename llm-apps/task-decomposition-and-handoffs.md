@@ -9,11 +9,12 @@ use_cases:
   - "let one specialist agent hand the rest of a task to another without losing context"
   - "stop handoff loops and agents bouncing a task they cannot do"
 status: draft
-last_verified: 2026-11-07
+last_verified: 2026-12-31
 sources:
   - https://learn.microsoft.com/en-us/training/modules/aaai-apply-task-decomposition-multi-agent-azure/
   - https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff
   - https://www.anthropic.com/engineering/building-effective-agents
+  - https://arxiv.org/abs/2606.04874
 ---
 
 # Task decomposition, prompt chains and agent handoffs
@@ -26,7 +27,7 @@ How to split one complex request into steps or agents, and how to pass work betw
 - **Step contract**: each step declares the input schema it accepts and the output schema it produces, and validates its input before working ([[structured-output]]).
 - **Static vs dynamic decomposition**: static plans are fixed at design time, which is predictable and easy to debug. A dynamic *planner* (meta-agent) reads the request and an agent registry, then emits a plan. That adapts to varied requests but adds a planning call and makes runs less predictable.
 - **Plan-and-execute**: planning and execution are separate phases. The plan (task id, description, assigned agent, `depends_on`, expected output) is a reviewable artefact and an audit trail, so a human or policy check can reject it before anything runs.
-- **Reflection / replanning**: after each task (or parallel batch) the planner decides *continue*, *modify remaining tasks* or *replan from current state*. Do the deep review only on low-confidence or unexpected results; otherwise do a cheap confirm.
+- **Reflection / replanning**: after each task (or parallel batch) the planner decides *continue*, *modify remaining tasks* or *replan from current state*. Always validate required postconditions; reserve expensive replanning for explicit failures, unexpected results or low-confidence decisions.
 - **Handoff**: a peer-to-peer transfer of control, as opposed to returning results to a hub. The handoff payload needs: the task still to do, the completed work (kept separate), source agent, reason, expected output format, and a deadline.
 - **Context collapse**: each summary-of-a-summary loses detail. Rule: raw data is summarised at most once. Pass full structured outputs or shared history, not re-compressed notes.
 
@@ -52,34 +53,66 @@ import json
 
 REGISTRY = {"retriever": "fetch market data", "analyst": "analyse metrics", "writer": "write the thesis"}
 
-def validate(plan):
-    ids = {t["task_id"] for t in plan["subtasks"]}
-    for t in plan["subtasks"]:
+def validate(plan, max_tasks=20):
+    tasks = plan["subtasks"]
+    if not 1 <= len(tasks) <= max_tasks:
+        raise ValueError("invalid plan length")
+    ids = {t["task_id"] for t in tasks}
+    if len(ids) != len(tasks):
+        raise ValueError("duplicate task IDs")
+    goal = plan["goal_task"]
+    if goal not in ids:
+        raise ValueError("unknown goal")
+    for t in tasks:
         if t["assigned_agent"] not in REGISTRY:
-            raise ValueError(f"{t['task_id']}: unknown agent {t['assigned_agent']}")
-        if missing := set(t["depends_on"]) - ids:
-            raise ValueError(f"{t['task_id']}: unknown deps {missing}")
+            raise ValueError(f"{t['task_id']}: unknown agent")
+        if not isinstance(t["depends_on"], list) or set(t["depends_on"]) - ids:
+            raise ValueError(f"{t['task_id']}: invalid dependencies")
+    # Topologically sort the entire plan before any agent or side effect runs.
+    ordered, seen = [], set()
+    while len(ordered) < len(tasks):
+        ready = [t for t in tasks if t["task_id"] not in seen
+                 and set(t["depends_on"]) <= seen]
+        if not ready:
+            raise ValueError("dependency cycle")
+        ordered.extend(ready)
+        seen.update(t["task_id"] for t in ready)
+    # Every task must contribute to the explicit goal; reject unrelated actions.
+    required = {goal}
+    for t in reversed(ordered):
+        if t["task_id"] in required:
+            required.update(t["depends_on"])
+    if required != ids:
+        raise ValueError("tasks disconnected from goal")
+    return ordered
 
-def execute(plan, run_agent, max_attempts=2):
-    validate(plan)
-    done, pending = {}, list(plan["subtasks"])
-    while pending:
-        ready = [t for t in pending if all(d in done for d in t["depends_on"])]
-        if not ready:  # nothing runnable but work remains -> cycle
-            raise ValueError(f"dependency cycle among {[t['task_id'] for t in pending]}")
-        for t in ready:  # tasks in one `ready` batch are independent: run them in parallel in production
-            context = {d: done[d] for d in t["depends_on"]}  # only what this step needs
-            for attempt in range(1, max_attempts + 1):
-                try:
-                    done[t["task_id"]] = run_agent(t["assigned_agent"], t["description"], context)
-                    break
-                except RuntimeError:
-                    if attempt == max_attempts:
-                        raise  # escalate to the hub / a human, do not keep rerouting
-            pending.remove(t)
-    return done[plan["subtasks"][-1]["task_id"]]
+class TransientError(RuntimeError):
+    pass
 
-plan = json.loads("""{"subtasks": [
+def execute(plan, run_agent, check_output, max_attempts=2, max_calls=40):
+    if max_attempts < 1 or max_calls < 1:
+        raise ValueError("invalid execution budget")
+    ordered = validate(plan)
+    done, calls = {}, 0
+    for t in ordered:
+        context = {d: done[d] for d in t["depends_on"]}
+        for attempt in range(max_attempts):
+            if calls >= max_calls:
+                raise RuntimeError("call budget exhausted")
+            calls += 1
+            try:
+                result = run_agent(t["assigned_agent"], t["description"], context)
+            except TransientError:
+                if attempt == max_attempts - 1:
+                    raise
+                continue
+            if not check_output(t, result):
+                raise ValueError("output contract failed; replan from verified state")
+            done[t["task_id"]] = result
+            break
+    return done[plan["goal_task"]]
+
+plan = json.loads("""{"goal_task": "T3", "subtasks": [
   {"task_id": "T1", "assigned_agent": "retriever", "description": "prices", "depends_on": []},
   {"task_id": "T2", "assigned_agent": "analyst", "description": "ratios", "depends_on": ["T1"]},
   {"task_id": "T3", "assigned_agent": "writer", "description": "thesis", "depends_on": ["T1", "T2"]}]}""")
@@ -87,17 +120,50 @@ plan = json.loads("""{"subtasks": [
 def fake_agent(agent, task, context):  # stand-in for an LLM call
     return {"agent": agent, "task": task, "used": sorted(context)}
 
-result = execute(plan, fake_agent)
+def check_output(task, result):
+    return result["agent"] == task["assigned_agent"] and result["used"] == sorted(task["depends_on"])
+
+result = execute(plan, fake_agent, check_output)
 assert result["used"] == ["T1", "T2"], result
-plan["subtasks"][0]["depends_on"] = ["T3"]
+# Input order is not execution order or the final output selector.
+plan["subtasks"].reverse()
+assert execute(plan, fake_agent, check_output) == result
+
+calls = []
+def tracked(*args):
+    calls.append(args)
+    return fake_agent(*args)
+
+# A disconnected cycle is rejected before even valid tasks can run.
+for t in plan["subtasks"]:
+    if t["task_id"] == "T1":
+        t["depends_on"] = ["T3"]
 try:
-    execute(plan, fake_agent)
+    execute(plan, tracked, check_output)
+except ValueError:
+    assert not calls
+else:
     raise AssertionError("cycle not caught")
-except ValueError as e:
-    print("rejected:", e)
 print(result)
 ```
 Framework route: Microsoft Agent Framework's `HandoffBuilder` injects handoff tools into each agent and shares the full conversation history with every participant. It lets you restrict who may hand off to whom, and it detects circular routing. In the OpenAI Agents SDK the same idea is `handoffs=[...]` ([[multi-agent-systems]], [[agent-frameworks]]).
+
+### Planning diagnostics and bounded recovery (2026)
+
+The Agent Planning Benchmark (APB, June 2026 preprint) distinguishes plan generation from execution and evaluates plans under irrelevant or broken tools and infeasible tasks. Use separate plan and execution scores: an apparently good plan can fail on tool permissions, while a strong executor can repair a weak plan. Report constraint violations, plan feasibility, correct refusal, task completion, recovery rate and additional calls/cost.
+
+A production recovery policy should classify failures before deciding how to act:
+
+| Failure | Action |
+|---|---|
+| Transient service failure | Bounded backoff/retry with an idempotency key |
+| Invalid tool argument or output | Repair once against schema, then replan |
+| Missing permission or approval | Pause or escalate; never bypass |
+| Changed world state | Refresh authoritative data and invalidate dependent plan steps |
+| Unreachable goal or exhausted budget | Stop with a reason and verified partial results |
+| Unknown outcome of external write | Reconcile before retrying; do not assume failure |
+
+Use a single shared budget across original and replacement plans; persist completed work, provenance and operation keys ([[long-running-agents]]). Test a clean baseline plus injected transient errors, bad tool outputs, cycles, duplicate IDs, disconnected actions, unavailable tools, and impossible goals. Compare recovery with an executor that never replans; isolate false recovery claims by checking actual end state. The demo validates graph structure, not authorization or semantic correctness; production policy and typed tool schemas must independently enforce both.
 
 ## Choosing / trade-offs
 - **Granularity**: coarse (1-2 agents) suits simple or latency-bound tasks. Medium (3-5) suits most analytical workflows. Fine (6+) only pays when the components are truly distinct, and it fails when context is shared throughout. Expect diminishing returns: in the course's illustrative numbers, going from 3 to 6 agents added a few quality points for much more cost.
@@ -109,7 +175,7 @@ Framework route: Microsoft Agent Framework's `HandoffBuilder` injects handoff to
 - **Cut at capability interfaces.** Test: can the next specialist do its step using only this step's output, without knowing how it was produced? Splitting a document "pages 1-50 / 51-end" fails this test.
 - **Splitting shared context.** Sending assets, liabilities and equity to three agents breaks debt-to-equity reasoning. One agent should own context that belongs together.
 - **Decomposition for show.** Don't add agents to a task that rarely fails with one agent.
-- **Validate between chain steps**, both schema and meaning (for example a margin of 5000% is impossible), and halt on failure rather than passing corrupted data downstream.
+- **Validate between chain steps**, both schema and domain-specific invariants, and halt on failure rather than passing corrupted data downstream.
 - **Checkpoint expensive steps** (a 45 s filing parse) so a retry of step 3 reuses step 2's cached output. Back off exponentially on transient errors and fail fast on logic errors.
 - **Instructions that say "summarise before handing off"** bring context collapse back. Ask for full structured findings instead.
 - **Cap handoff depth** at about 3-4 hops. Beyond that, accumulated context hurts quality and cost, so return to the hub for a fresh plan.
@@ -126,6 +192,7 @@ Framework route: Microsoft Agent Framework's `HandoffBuilder` injects handoff to
 - [[agent-frameworks]] - built-in handoff and workflow orchestration.
 
 ## References
+- Sun et al., Agent Planning Benchmark (2026 preprint): https://arxiv.org/abs/2606.04874
 - Microsoft Learn, Apply task decomposition and agent collaboration strategies in Microsoft Foundry: https://learn.microsoft.com/en-us/training/modules/aaai-apply-task-decomposition-multi-agent-azure/
 - Microsoft Agent Framework, Handoff orchestration: https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff
 - Anthropic, Building effective agents (prompt chaining, routing, orchestrator-workers): https://www.anthropic.com/engineering/building-effective-agents

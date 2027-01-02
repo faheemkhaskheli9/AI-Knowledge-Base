@@ -414,5 +414,95 @@
   {
     "q": "centre a div with CSS flexbox",
     "expect": []
+  },
+  {
+    "q": "agent memory lifecycle exact token budget contradiction suppression tenant isolation",
+    "expect": [
+      "agent-memory-lifecycle"
+    ]
+  },
+  {
+    "q": "agent evaluation repeated trials pass^k tau2 bench dual control",
+    "expect": [
+      "agent-evaluation"
+    ]
+  },
+  {
+    "q": "adaptive test time compute reasoning budget verifier pass@N",
+    "expect": [
+      "test-time-compute-scaling"
+    ]
+  },
+  {
+    "q": "task decomposition validate planner dependency cycle explicit goal before tool execution",
+    "expect": [
+      "task-decomposition-and-handoffs"
+    ]
+  },
+  {
+    "q": "long running agents checkpoint intent approval idempotency budget crash recovery",
+    "expect": [
+      "long-running-agents"
+    ]
+  },
+  {
+    "q": "computer use agent screenshot coordinates stale observation visual grounding OSWorld",
+    "expect": [
+      "computer-use-agents"
+    ]
+  },
+  {
+    "q": "vision language action robot evaluation safety moving targets policy latency",
+    "expect": [
+      "vision-language-action-models"
+    ]
+  },
+  {
+    "q": "edge on device inference camera ONNX provider quantization thermal benchmark",
+    "expect": [
+      "edge-on-device"
+    ]
+  },
+  {
+    "q": "autonomous scientific discovery research agent hypothesis preregistered reproducibility evidence",
+    "expect": [
+      "autonomous-scientific-discovery"
+    ]
+  },
+  {
+    "q": "experiment tracking research agent artifact hash dataset provenance",
+    "expect": [
+      "experiment-tracking"
+    ]
+  },
+  {
+    "q": "world model action consistency persistent state horizon prediction",
+    "expect": [
+      "world-models"
+    ]
+  },
+  {
+    "q": "continual learning forgetting accuracy matrix replay backward transfer",
+    "expect": [
+      "continual-learning"
+    ]
+  },
+  {
+    "q": "NeuroAI brain inspired architecture neural predictivity representational similarity brain score",
+    "expect": [
+      "neuroai-brain-alignment"
+    ]
+  },
+  {
+    "q": "AGI capability evaluation ARC AGI 3 novel interactive tasks human action efficiency",
+    "expect": [
+      "agi-capability-evaluation"
+    ]
+  },
+  {
+    "q": "lifelong agent memory self improvement retained experience interference path bench",
+    "expect": [
+      "agent-memory-lifecycle"
+    ]
   }
 ]

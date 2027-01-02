@@ -8,9 +8,10 @@ use_cases:
   - "tune num_speculative_tokens and check the acceptance rate on our traffic"
   - "speed up a code-editing or document-rewriting endpoint whose output copies much of its input"
 status: stable
-last_verified: 2026-10-24
+last_verified: 2026-12-31
 sources:
   - https://docs.vllm.ai/en/latest/features/speculative_decoding/
+  - https://docs.vllm.ai/en/stable/examples/features/speculative_decoding/
   - https://arxiv.org/abs/2211.17192
   - https://arxiv.org/abs/2302.01318
   - https://arxiv.org/abs/2401.15077
@@ -130,6 +131,30 @@ free = "Quarterly revenue grew because the new pricing tier converted more trial
 print(f"free-form answer (little to copy): {run(['Explain', 'the', 'revenue', 'change:'], free):.2f} tokens per target pass")
 ```
 
+### Load-conditioned release gate (2026-12-31)
+
+The current vLLM documentation includes dynamic speculation and adaptive verification as well as fixed draft lengths. These are version- and model-dependent capabilities, not guaranteed optimizations. Use the versioned documentation for the installed release. Probabilistic drafting can require additional logits memory; a higher acceptance rate alone does not establish a latency or throughput win.
+
+Run paired baseline/speculation experiments on identical prompts, output caps, sampling settings, hardware and request arrivals; include short chat, long context and copy-heavy code tasks. Warm both configurations, repeat each at low, medium and saturated load, and record time to first token (TTFT), per-token latency (TPOT), end-to-end p95, completed requests/s, output tokens/s, peak GPU memory, errors and acceptance length. Reject a candidate if quality or latency SLOs regress even when throughput improves. A higher throughput at saturated load cannot compensate for a failed interactive SLO.
+
+The following synthetic release gate is executable without GPUs. Values are invented solely to test the decision rule; replace them with measurements from your serving benchmark. Thresholds are examples, not defaults.
+
+```python
+def eligible(base, candidate, max_ttft_ms=500, max_p95_ms=2500):
+    return (candidate["quality_ok"] and candidate["errors"] == 0
+            and candidate["ttft_ms"] <= max_ttft_ms
+            and candidate["p95_ms"] <= max_p95_ms
+            and candidate["tokens_per_s"] >= base["tokens_per_s"]
+            and candidate["tpot_ms"] < base["tpot_ms"])
+
+base = dict(ttft_ms=300, p95_ms=2000, tpot_ms=40, tokens_per_s=100, errors=0, quality_ok=True)
+fast = dict(base, tpot_ms=28, tokens_per_s=125)
+saturated = dict(fast, p95_ms=3000, tokens_per_s=150)
+assert eligible(base, fast)
+assert not eligible(base, saturated)
+assert not eligible(base, dict(fast, quality_ok=False))
+```
+
 ## Choosing / trade-offs
 | Method | Needs | Best for | Cost |
 |---|---|---|---|
@@ -164,6 +189,7 @@ print(f"free-form answer (little to copy): {run(['Explain', 'the', 'revenue', 'c
 - See also (SE KB): https://github.com/faheemkhaskheli9/Software-Engineering-KnowledgeBase/blob/main/fundamentals/memory-and-performance.md - measuring before and after an optimization.
 
 ## References
+- vLLM official speculative decoding benchmark example: https://docs.vllm.ai/en/stable/examples/features/speculative_decoding/
 - vLLM speculative decoding (methods table, `--speculative-config` keys, EAGLE, MTP, n-gram, suffix, per-request acceptance metrics, lossless guarantees, known incompatibilities): https://docs.vllm.ai/en/latest/features/speculative_decoding/
 - Leviathan, Kalman and Matias, Fast Inference from Transformers via Speculative Decoding (expected tokens and wall-time improvement formulas): https://arxiv.org/abs/2211.17192
 - Chen et al., Accelerating Large Language Model Decoding with Speculative Sampling: https://arxiv.org/abs/2302.01318

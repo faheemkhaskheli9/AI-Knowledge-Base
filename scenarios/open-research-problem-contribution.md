@@ -114,6 +114,9 @@ reporting the gap as unresolved.
   problems; record announcements as announcements.
 
 ## Related
+- [[neuroai-brain-alignment]] - test neuroscience-inspired mechanisms against independent evidence.
+- [[agi-capability-evaluation]] - measure generalization and adaptation on held-out tasks.
+- [[autonomous-scientific-discovery]] - turn a research question into an audited agent-driven experiment.
 - [[reading-ai-benchmarks]] - what a benchmark number means and when to distrust it.
 - [[llm-evaluation]] - building the eval set once the problem is bounded.
 - [[agent-evaluation]] - task-success and trajectory scoring for agent problems.

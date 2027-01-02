@@ -9,12 +9,16 @@ use_cases:
   - "replace brittle RPA scripts that break whenever a page layout changes"
   - "decide between a computer-use agent, browser scripting and a real API integration"
 status: draft
-last_verified: 2026-10-03
+last_verified: 2026-12-31
 sources:
   - https://platform.claude.com/docs/en/agents-and-tools/computer-use/overview
   - https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool
   - https://platform.openai.com/docs/guides/tools-computer-use
   - https://playwright.dev/python/docs/intro
+  - https://arxiv.org/abs/2606.29537
+  - https://arxiv.org/abs/2609.24890
+  - https://arxiv.org/abs/2612.04357
+  - https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-sdk
 ---
 
 # Computer-use and browser agents
@@ -24,11 +28,11 @@ A computer-use agent operates a GUI the way a person does: it looks at a screens
 
 ## Key concepts
 - **Perceive-act loop**: screenshot -> model returns action tool calls -> you execute them in a sandbox -> return results (screenshots for visual actions) -> repeat until the task is done or a step cap hits. It is ordinary tool calling ([[tool-calling]]) with pixels as input.
-- **Client-side execution**: the provider never touches your machine. You run the environment (VM, container with a virtual display, or a headless browser) and execute every action yourself.
+- **Client-side execution**: with the client toolset, your executor rather than the model provider performs the desktop actions. You run the environment (VM, container with a virtual display, or a headless browser) and execute every action yourself.
 - **Anthropic computer toolset** (current shape): one tools entry `{"type": "computer_toolset_20260801"}`, GA on the Claude API and Google Cloud, no beta header, no `name`, no display size. Each call is a `tool_use` block whose `name` is the action (`screenshot`, `left_click`, `type`, `zoom`, ...) and carries `"toolset_name": "computer"`; one turn can batch several. An optional `configs` map turns individual member tools off, e.g. `{"zoom": {"enabled": false}}`.
-- **Older shape**: `computer_20251124` (beta header `computer-use-2025-11-24`, `name: "computer"`, `display_width_px`/`display_height_px`, action in `input.action`). Opus 5.5 rejects it everywhere except Amazon Bedrock. Sonnet 5.5 rejects it on the Claude API and Google Cloud. Bedrock, Claude Platform on AWS and Foundry offer only the older beta versions today. The two shapes cannot share a request.
+- **Older shape**: the beta `computer_20251124` declaration uses display dimensions and `input.action`. Availability depends on model and platform; consult the current support matrix. Do not mix both shapes in one request.
 - **Browser toolset**: `browser_toolset_20260801` is the browser-scoped counterpart. Use it when the task stays inside a browser.
-- **Coordinates** are in the pixel space of the screenshots you send. You must resize screenshots to fit the model's image limits yourself, because the API does not downscale them.
+- **Coordinates** refer to the returned full screenshot. Resize to supported dimensions if needed, preserve both original and transmitted sizes and translate back for the executor. Reject out-of-range and stale coordinates.
 - **DOM-based browser agents** (Playwright plus an LLM reading the accessibility tree or HTML) act on elements instead of pixels. They are cheaper, faster and more robust on the web, but they cannot drive native desktop apps.
 
 ## When to use / scenarios
@@ -41,27 +45,40 @@ A computer-use agent operates a GUI the way a person does: it looks at a screens
 ## Setup & code
 Run this inside a disposable VM or a container with a virtual display (Xvfb), never on your own desktop. `pyautogui` stands in for the executor.
 
+<!-- skip-check: live API, disposable VM, display and credential required; offline coordinate tests below -->
 ```python
 # pip install anthropic pyautogui pillow
-import base64, io, anthropic, pyautogui
+import base64, io, os, anthropic, pyautogui
 
 client = anthropic.Anthropic()
-MODEL = "claude-opus-5-5"
-TOOLSET = {"type": "computer_toolset_20260801"}
+MODEL = os.environ["CLAUDE_COMPUTER_MODEL"]  # choose a supported model from the current docs
+TOOLSET = {"type": "computer_toolset_20260801", "configs": {"zoom": {"enabled": False}}}
+frame = {}
 
 def screenshot_block():
     img = pyautogui.screenshot()
-    img.thumbnail((1920, 1080))               # resize yourself; the API won't
+    original = img.size
+    img.thumbnail((1920, 1080))
+    frame.update(original=original, sent=img.size, fresh=True)
     buf = io.BytesIO(); img.save(buf, "PNG")
     return [{"type": "image", "source": {"type": "base64", "media_type": "image/png",
              "data": base64.standard_b64encode(buf.getvalue()).decode()}}]
 
 def run(name, args):                          # action = tool_use block name
-    if name in ("screenshot", "zoom"):        # ponytail: zoom returns a full screenshot, crop if needed
+    if name == "screenshot":
         return screenshot_block()
+    if not frame.get("fresh"):
+        raise ValueError("request a fresh screenshot before acting")
+    frame["fresh"] = False
     if name == "left_click":
-        pyautogui.click(*args["coordinate"])
+        x, y = args["coordinate"]
+        sw, sh = frame["sent"]; ow, oh = frame["original"]
+        if not (0 <= x < sw and 0 <= y < sh) or tuple(pyautogui.size()) != (ow, oh):
+            raise ValueError("invalid or changed display geometry")
+        pyautogui.click(int(x * ow / sw), int(y * oh / sh))
     elif name == "type":
+        if not args["text"].isascii() or not args["text"].isprintable():
+            raise ValueError("this toy executor accepts printable ASCII only")
         pyautogui.write(args["text"], interval=0.02)
     else:
         raise ValueError(f"unsupported action {name}")
@@ -73,20 +90,52 @@ for _ in range(30):                           # hard step cap
     messages.append({"role": "assistant", "content": r.content})
     if r.stop_reason != "tool_use":
         break
-    results = []
+    results, failed = [], False
     for b in r.content:
         if b.type != "tool_use":
             continue
         try:
+            if failed:
+                raise ValueError("previous action failed; observe and replan")
             out, err = run(b.name, b.input), False
         except Exception as e:
-            out, err = f"error: {e}", True
+            out, err, failed = f"error: {e}", True, True
         results.append({"type": "tool_result", "tool_use_id": b.id, "toolset_name": "computer",
                         "content": out, "is_error": err})
     messages.append({"role": "user", "content": results})
 ```
 
-Before relying on the input shape of any action (`coordinate`, `text`, scroll and key arguments), check the member reference in the official docs. This sketch only handles three actions and reports any other action to the model as an error.
+Before relying on the input shape of any action (`coordinate`, `text`, scroll and key arguments), check the member reference in the official docs. This sketch only handles three actions and reports any other action to the model as an error. Use a disposable single-display editor sandbox with no secrets or external write permissions. The freshness flag prevents reuse after an action, but does not detect all asynchronous UI changes; real executors need a state version, display identity, precondition checks and policy/approval hooks.
+
+### Multimodal grounding evaluation (2026)
+
+OSWorld 2.0 (June 2026 preprint) extends evaluation to long real-world workflows with dynamic and hidden state; OSWorld-Pro (September 2026 preprint) grades intermediate subgoals as well as final deliverables. Grounded Policy Learning (December 2026 preprint) introduces a counterfactual screenshot evaluation (CUASense) to examine whether actions respond to visual changes rather than memorized task patterns. These are benchmark-specific findings, not production reliability guarantees.
+
+Evaluate screenshot-only versus DOM-assisted agents with paired layouts, zoom levels, UI state changes, disabled buttons, misleading page text and missing information. Measure functional success, correct subgoals, coordinate accuracy, false actions on stale frames, unnecessary steps, unsafe actions, user clarification and latency. Check actual end state, not self-reported completion. Separate permission checks from visual grounding ([[agent-evaluation]]).
+
+Standalone test for coordinate translation and frame versioning; it never controls a computer. Pixel coordinates are zero-indexed, and every action should be tied to the current observed frame.
+
+```python
+def translate(point, sent, original, observed_frame, current_frame):
+    sw, sh = sent
+    ow, oh = original
+    x, y = point
+    if min(sw, sh, ow, oh) <= 0 or observed_frame != current_frame:
+        raise ValueError("invalid display or stale observation")
+    if not 0 <= x < sw or not 0 <= y < sh:
+        raise ValueError("point out of bounds")
+    return int(x * ow / sw), int(y * oh / sh)
+
+assert translate((960, 540), (1920, 1080), (3840, 2160), 7, 7) == (1920, 1080)
+assert translate((1919, 1079), (1920, 1080), (3840, 2160), 7, 7) == (3838, 2158)
+for point, observed in [((-1, 5), 7), ((1920, 3), 7), ((5, 5), 6)]:
+    try:
+        translate(point, (1920, 1080), (3840, 2160), observed, 7)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid click accepted")
+```
 
 ## Choosing / trade-offs
 - **API > browser script > DOM agent > pixel agent**, in that order of cost, speed and reliability. Move down the list only when the option above cannot reach the target.
@@ -114,6 +163,10 @@ Before relying on the input shape of any action (`coordinate`, `text`, scroll an
 - [[vision-language-models]] - the screenshot-understanding capability.
 
 ## References
+- OSWorld 2.0 (2026 preprint): https://arxiv.org/abs/2606.29537
+- OSWorld-Pro (2026 preprint): https://arxiv.org/abs/2609.24890
+- Grounded Policy Learning for Computer Use Agents (2026 preprint): https://arxiv.org/abs/2612.04357
+- Anthropic SDK computer/browser toolsets: https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-sdk
 - https://platform.claude.com/docs/en/agents-and-tools/computer-use/overview
 - https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool
 - https://platform.openai.com/docs/guides/tools-computer-use

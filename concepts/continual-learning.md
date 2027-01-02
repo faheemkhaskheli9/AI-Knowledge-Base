@@ -9,12 +9,13 @@ use_cases:
   - "train under a data-retention limit where old data cannot be stored for long"
   - "explain why accuracy on old classes collapsed after the last retrain"
 status: draft
-last_verified: 2026-10-04
+last_verified: 2026-12-31
 sources:
   - https://www.pnas.org/doi/10.1073/pnas.1611835114
   - https://arxiv.org/abs/1904.07734
   - https://arxiv.org/abs/1706.08840
   - https://avalanche.continualai.org/
+  - https://aclanthology.org/2026.acl-long.1144/
 ---
 
 # Continual learning (catastrophic forgetting)
@@ -27,9 +28,9 @@ A neural network trained on task B after task A usually forgets A: gradient desc
 - **Three scenarios (van de Ven & Tolias).** *Task-incremental*: the task ID is given at test time (easiest, use a head per task). *Domain-incremental*: same label set, input distribution shifts (new camera, new season). *Class-incremental*: new classes arrive and the model must pick among all classes seen so far, with no task ID (hardest; where naive methods collapse).
 - **Replay / rehearsal.** Keep a small buffer of old examples (reservoir sampling keeps a uniform sample of the stream) and mix them into every new batch. *Generative replay* trains a generator to produce old-looking data when raw data cannot be kept. *Dark Experience Replay* stores old logits too and distills them.
 - **Regularisation.** *EWC* (Elastic Weight Consolidation) estimates each weight's importance for the old task with the diagonal Fisher information (mean squared gradient of the log-likelihood) and adds `λ/2 · Σ F_i (θ_i − θ*_i)²`. *SI* and *MAS* compute importance differently. *LwF* (Learning without Forgetting) distills the old model's outputs on new data. Cheap in memory, weaker than replay in class-incremental settings.
-- **Architecture / parameter isolation.** Freeze the backbone and add a new head, adapter or LoRA per task ([[fine-tuning-and-peft]]); or grow the network (progressive nets). No forgetting by construction, but needs the task ID at inference or a router.
+- **Architecture / parameter isolation.** Freeze the backbone and add a new head, adapter or LoRA per task ([[fine-tuning-and-peft]]); or grow the network (progressive nets). Old frozen task modules are preserved, but routing, shared preprocessing or changing heads can still degrade old-task performance.
 - **Gradient projection.** GEM/A-GEM constrain the new gradient so loss on buffered old examples does not increase.
-- **Metrics.** Track a matrix `acc[i][j]` = accuracy on task j after training task i. Report *average accuracy* after the last task and *forgetting* (best past accuracy minus final accuracy per task). Compare to the *joint training* upper bound (all data at once).
+- **Metrics.** Track a matrix `acc[i][j]` = accuracy on task j after training task i. Report *average accuracy* after the last task and *forgetting* (best past accuracy minus final accuracy per task). Compare to a joint-training reference (all data at once); it is not a mathematically guaranteed upper bound.
 
 ## When to use / scenarios
 - A deployed classifier must learn new product categories, defect types or intents every month, and retraining on the full history is too slow or the old data has expired (retention policy, privacy).
@@ -49,9 +50,10 @@ import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 
+torch.set_num_threads(1)  # keep the small CPU demo predictable
 torch.manual_seed(0)
 X, y = load_digits(return_X_y=True)
-X = torch.tensor(X / 16.0, dtype=torch.float32); y = torch.tensor(y)
+X = torch.tensor(X / 16.0, dtype=torch.float32); y = torch.tensor(y, dtype=torch.long)
 Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
 A_tr, B_tr = ytr < 5, ytr >= 5
 A_te, B_te = yte < 5, yte >= 5
@@ -107,14 +109,47 @@ for k, (a, b) in results.items():
     print(f"{k:7s} old task acc {a:.2f}   new task acc {b:.2f}")
 assert results["naive"][0] < 0.2 and results["replay"][0] > 0.85
 ```
-Naive fine-tuning drops old-task accuracy to near zero (the shared head only ever sees classes 5-9). EWC slows the damage but still loses badly in this class-incremental setup. A 200-example buffer keeps both tasks above 90%. That gap is the usual result in class-incremental benchmarks.
+Naive fine-tuning drops old-task accuracy to near zero (the shared head only ever sees classes 5-9). EWC slows the damage but still loses badly in this class-incremental setup. The demo's replay buffer improves old-task retention in this illustrative run. It doubles the batch size during task B, so this is not a matched-compute comparison. Use equal sample/FLOP budgets, multiple independent seeds and a held-out validation stream before drawing a general conclusion.
 
 For real projects, **Avalanche** (ContinualAI, PyTorch) packages benchmarks (split MNIST/CIFAR, CORe50), strategies (Naive, Replay, EWC, LwF, GEM, DER, ...) and the accuracy-matrix metrics, so you can compare methods on your stream without re-implementing them.
+
+### Continual-learning experiments and memory controls (2026)
+
+FOREVER (ACL 2026) studies replay schedules for LLMs inspired by parameter change and forgetting rather than fixed training-step intervals. This motivates testing adaptive replay against fixed, random and budget-matched replay; it does not establish a biological equivalence or a universal schedule.
+
+Separate **weight updates** from **external memory** ([[agent-memory]]). A model that retrieves past experiences can improve while its parameters remain frozen. Test frozen/no-memory, frozen/retrieval, sequential fine-tuning, replay and joint-data reference conditions with the same task order, data access, evaluation protocol and resource accounting. In class-incremental settings, never supply task IDs to only one method. Keep future test data unavailable during tuning.
+
+Compute final average accuracy, backward transfer (final minus acquisition accuracy), and average forgetting (best past minus final on earlier tasks), reporting negative raw differences separately if measuring positive transfer. Evaluate each task after each training stage; bootstrap over independent training seeds, not over individual minibatches.
+
+```python
+from statistics import fmean
+
+def metrics(R):
+    # Lower triangular entries: R[i][j] after stage i on task j.
+    n = len(R)
+    if n < 2 or any(len(row) != i+1 for i,row in enumerate(R)):
+        raise ValueError("need at least two stages and a triangular accuracy matrix")
+    if any(not 0 <= a <= 1 for row in R for a in row):
+        raise ValueError("invalid accuracy")
+    final = R[-1]
+    return {"final_accuracy": fmean(final),
+            "backward_transfer": fmean(final[j] - R[j][j] for j in range(n-1)),
+            "forgetting": fmean(max(R[i][j] for i in range(j, n)) - final[j]
+                                for j in range(n-1))}
+
+m = metrics([[.9], [.8, .85], [.7, .80, .90]])
+assert abs(m["final_accuracy"] - .80) < 1e-9
+assert abs(m["backward_transfer"] + .125) < 1e-9
+assert abs(m["forgetting"] - .125) < 1e-9
+assert metrics([[.8], [.9, .9]])["forgetting"] == 0
+```
+
+These matrices are illustrative. A credible result requires multiple seeds, held-out task families, resource-matched controls and a record of failed runs ([[autonomous-scientific-discovery]]).
 
 ## Choosing / trade-offs
 - **Can you store some old data?** Yes: start with replay (reservoir buffer, class-balanced). It is simple, strong and model-agnostic. Add logit distillation (DER, LwF) if the buffer is tiny.
 - **No raw data allowed (privacy, retention)?** Regularisation (EWC, LwF), generative replay, or storing embeddings/features instead of inputs. Expect lower accuracy than raw replay.
-- **Task ID known at inference?** Parameter isolation (a head or adapter per task) removes forgetting entirely at the cost of a growing model.
+- **Task ID known at inference?** Parameter isolation (a head or adapter per task) preserves isolated parameters but does not guarantee end-to-end retention at the cost of a growing model.
 - **Pretrained backbone available?** Freezing it and training only a classifier (e.g. nearest-class-mean on frozen embeddings) is a surprisingly strong class-incremental baseline: nothing to forget in the backbone ([[transfer-learning-and-domain-adaptation]]).
 - **Compute vs simplicity.** If a full retrain on all data fits the schedule, do that and skip this whole topic.
 
@@ -136,6 +171,7 @@ For real projects, **Avalanche** (ContinualAI, PyTorch) packages benchmarks (spl
 - [[metric-learning-and-few-shot]] - prototype classifiers that add classes without retraining.
 
 ## References
+- FOREVER: Forgetting Curve-Inspired Memory Replay for Language Model Continual Learning (ACL 2026): https://aclanthology.org/2026.acl-long.1144/
 - Kirkpatrick et al., Overcoming catastrophic forgetting in neural networks (EWC, PNAS 2017): https://www.pnas.org/doi/10.1073/pnas.1611835114
 - van de Ven & Tolias, Three scenarios for continual learning: https://arxiv.org/abs/1904.07734
 - Lopez-Paz & Ranzato, Gradient Episodic Memory (GEM): https://arxiv.org/abs/1706.08840

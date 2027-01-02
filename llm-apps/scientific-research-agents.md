@@ -67,6 +67,7 @@ print(squash("Change was 0.5 points") in squash(page))
 - **Papers and generated code are untrusted**: see [[prompt-injection]] and [[sandboxed-code-execution]].
 
 ## Related
+- [[autonomous-scientific-discovery]] - experiment protocols, controls and discovery benchmarks.
 - [[web-search-and-grounding]] - web search tools and deep-research agents.
 - [[hallucination-and-grounding]] - why models invent sources.
 - [[long-document-summarization]] - reading papers longer than the context.

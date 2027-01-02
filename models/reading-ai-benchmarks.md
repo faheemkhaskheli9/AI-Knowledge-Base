@@ -144,6 +144,7 @@ Pull toward your own eval as stakes rise or as the task gets unusual.
   contaminates too.
 
 ## Related
+- [[agi-capability-evaluation]] - interactive novelty and human-relative action efficiency without equating one benchmark with AGI.
 - [[model-selection]] - the decision procedure these numbers feed into.
 - [[llm-evaluation]] - how to build and run your own eval set.
 - [[elo-and-bradley-terry-leaderboard-from-scratch]] - how pairwise votes become a ranking.
