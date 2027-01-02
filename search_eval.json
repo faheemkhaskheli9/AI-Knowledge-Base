@@ -386,6 +386,12 @@
     ]
   },
   {
+    "q": "detect invented or retracted references in a paper",
+    "expect": [
+      "scientific-research-agents"
+    ]
+  },
+  {
     "q": "bake sourdough bread with a wetter dough",
     "expect": []
   },

@@ -130,6 +130,7 @@ This is a hygiene layer, not a defense: a regex will miss paraphrased attacks. T
 - [[guardrails-and-safety]] - egress control and call logging.
 - [[llm-evaluation]] - test citation faithfulness and freshness.
 - [[computer-use-agents]] - when pages need a real browser.
+- [[scientific-research-agents]] - paper databases, reference checks and simulated hypothesis tests.
 
 ## References
 - Anthropic, Web search tool: https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool

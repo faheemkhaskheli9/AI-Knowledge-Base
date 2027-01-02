@@ -112,6 +112,7 @@ This exact enumeration costs 2^n and is appropriate only for a small demonstrati
 
 ## Related
 - [[open-research-problem-contribution]] - define a tractable question.
+- [[scientific-research-agents]] - paper databases, reference and quote checks, testing a proposed cause.
 - [[experiment-tracking]] - reproducibility, logs and artifact lineage.
 - [[agent-evaluation]] - state-based evaluation and repeated trials.
 - [[test-time-compute-scaling]] - allocating search and critique budgets.
